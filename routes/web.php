@@ -47,6 +47,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/shipments', [ShipmentController::class, 'index'])->name('shipments.index');
     Route::get('/shipments/{id}', [ShipmentController::class, 'show'])->name('shipments.show');
 
+    // Regional Port & Hub Intelligence (Inspect facilities, commodities & live weather)
+    Route::get('/locations/{id}/details', [LocationController::class, 'details'])->name('locations.details');
+
     // Operational Shipment Management (Admin & Operator)
     Route::middleware('role:admin,operator')->group(function () {
         Route::get('/shipments/create', [ShipmentController::class, 'create'])->name('shipments.create');

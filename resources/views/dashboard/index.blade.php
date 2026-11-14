@@ -186,6 +186,225 @@
         </div>
     </div>
 
+    <!-- Global Fleet & Regional Maritime GIS Explorer Map -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-6 flex flex-col">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4">
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200">
+                        <i class="fa-solid fa-earth-americas mr-1"></i> Global GIS Intelligence
+                    </span>
+                    <span class="text-xs text-slate-400">Pemantauan Pelayaran &amp; Eksplorasi Wilayah Maritim</span>
+                </div>
+                <h2 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-map-location-dot text-blue-600"></i> Global Maritime Fleet &amp; Regional Hub Explorer
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">
+                    Klik pelabuhan manapun (seperti <strong class="text-blue-600">Port of Liverpool (UK)</strong>, Rotterdam, Hamburg, Los Angeles, Sydney) untuk mengeksplorasi fasilitas, komoditas &amp; cuaca live wilayah tersebut.
+                </p>
+            </div>
+
+            <!-- Basemap & Quick Navigation Buttons -->
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="bg-slate-100 p-1 rounded-xl flex items-center gap-1 border border-slate-200 text-xs">
+                    <button type="button" onclick="setDashboardTileMode('dark')" id="dbBtnTileDark"
+                        class="px-2.5 py-1 rounded-lg font-medium transition text-white bg-slate-800 shadow-sm">
+                        <i class="fa-solid fa-moon mr-1"></i> Dark Ops
+                    </button>
+                    <button type="button" onclick="setDashboardTileMode('satellite')" id="dbBtnTileSat"
+                        class="px-2.5 py-1 rounded-lg font-medium transition text-slate-600 hover:text-slate-900">
+                        <i class="fa-solid fa-satellite mr-1"></i> Satelit
+                    </button>
+                    <button type="button" onclick="setDashboardTileMode('street')" id="dbBtnTileStreet"
+                        class="px-2.5 py-1 rounded-lg font-medium transition text-slate-600 hover:text-slate-900">
+                        <i class="fa-solid fa-map mr-1"></i> Street
+                    </button>
+                </div>
+
+                <button type="button" onclick="focusOnLiverpool()" 
+                    class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-anchor text-amber-500"></i> Fokus Liverpool (UK)
+                </button>
+
+                <button type="button" onclick="fitAllFleet()" 
+                    class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-globe"></i> Semua Armada
+                </button>
+            </div>
+        </div>
+
+        <!-- Map Canvas with Floating HUD -->
+        <div class="relative w-full rounded-2xl border border-slate-200/90 overflow-hidden shadow-inner group">
+            <div id="globalFleetMap" class="w-full h-[480px] sm:h-[540px] z-10 map-dark-mode"></div>
+
+            <!-- Floating Fleet HUD Badge -->
+            <div class="absolute top-4 left-4 z-20 bg-slate-900/85 backdrop-blur-md border border-slate-700/80 rounded-2xl p-3.5 text-white shadow-xl max-w-xs pointer-events-auto">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Global Fleet Monitor
+                    </span>
+                    <span class="text-[10px] px-2 py-0.5 rounded font-mono font-bold bg-blue-500/20 text-blue-300 border border-blue-400/30">
+                        {{ $selectedScenario }}
+                    </span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                    <div class="bg-slate-800/80 p-2 rounded-xl">
+                        <span class="text-[9px] uppercase text-slate-400 block">Total Pelayaran</span>
+                        <span class="text-base font-black text-white">{{ count($fleetShipments) }} Kapal Aktif</span>
+                    </div>
+                    <div class="bg-slate-800/80 p-2 rounded-xl">
+                        <span class="text-[9px] uppercase text-slate-400 block">Pelabuhan Global</span>
+                        <span class="text-base font-black text-amber-400">{{ count($allLocations) }} Hub Dunia</span>
+                    </div>
+                </div>
+                <div class="mt-2 text-[10px] text-slate-300 flex items-center gap-1">
+                    <i class="fa-solid fa-circle-info text-blue-400"></i> Klik ikon pelabuhan atau kapal untuk eksplorasi.
+                </div>
+            </div>
+
+            <!-- Floating Controls -->
+            <div class="absolute bottom-4 right-4 z-20 bg-slate-900/85 backdrop-blur-md border border-slate-700/80 rounded-xl p-1.5 flex items-center gap-1 text-white shadow-xl pointer-events-auto">
+                <button type="button" onclick="focusOnLiverpool()" title="Fokus Liverpool UK" 
+                    class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 hover:text-amber-300 transition text-xs font-semibold flex items-center gap-1">
+                    <i class="fa-solid fa-anchor"></i> <span class="hidden sm:inline">Liverpool</span>
+                </button>
+                <button type="button" onclick="fitAllFleet()" title="Tampilkan Semua" 
+                    class="p-2 rounded-lg bg-slate-800 hover:text-white transition text-xs">
+                    <i class="fa-solid fa-maximize"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 px-1">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <span class="inline-flex items-center gap-1.5 font-medium">
+                    <span class="w-3 h-3 rounded-full bg-emerald-500 border border-white shadow-sm"></span> Pelabuhan Asal
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-medium">
+                    <span class="w-3.5 h-3.5 rounded-full bg-indigo-900 border-2 border-amber-300 shadow-sm"></span> Port of Liverpool (UK Hub)
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-medium">
+                    <span class="w-3 h-3 rounded-full bg-blue-600 border border-white shadow-sm"></span> Pelabuhan Tujuan Dunia
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-medium">
+                    <span class="w-3 h-3 rounded-full bg-amber-400 border border-white shadow-sm animate-pulse"></span> Kapal Kargo Dalam Pelayaran
+                </span>
+            </div>
+            <div class="text-[11px] text-slate-400">
+                Leaflet GIS Maritime &bull; CargoTrace Engine
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Regional Intelligence Modal -->
+    <div id="dbRegionModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden transform transition-all max-h-[90vh] flex flex-col">
+            <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-5 sm:p-6 relative overflow-hidden flex-shrink-0">
+                <div class="absolute -right-8 -bottom-8 w-36 h-36 bg-blue-500/20 rounded-full blur-2xl"></div>
+                <div class="flex items-start justify-between relative z-10">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-400/40 text-amber-300 flex items-center justify-center text-xl shadow-inner">
+                            <i class="fa-solid fa-anchor"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span id="dbRegionCodeBadge" class="px-2 py-0.5 rounded font-mono font-bold text-xs bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">
+                                    LOC
+                                </span>
+                                <span id="dbRegionCountryBadge" class="text-xs text-slate-300">
+                                    Country
+                                </span>
+                            </div>
+                            <h3 id="dbRegionTitle" class="text-lg sm:text-xl font-black text-white mt-0.5">
+                                Port &amp; Regional Maritime Hub
+                            </h3>
+                        </div>
+                    </div>
+                    <button type="button" onclick="closeDashboardRegionDrawer()" class="text-slate-400 hover:text-white text-2xl leading-none p-1">
+                        &times;
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-5 text-slate-800">
+                <div id="dbRegionLoading" class="py-12 text-center text-slate-400 space-y-3">
+                    <i class="fa-solid fa-compass fa-spin text-3xl text-blue-600"></i>
+                    <p class="text-xs font-semibold">Mengambil Data Maritim, Fasilitas &amp; Cuaca Wilayah...</p>
+                </div>
+
+                <div id="dbRegionContent" class="hidden space-y-5">
+                    <div class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200/80 text-xs text-slate-700 leading-relaxed" id="dbRegionDesc">
+                    </div>
+
+                    <!-- Live Weather -->
+                    <div class="bg-gradient-to-br from-sky-900 to-indigo-950 text-white rounded-2xl p-4 border border-sky-700/50 relative overflow-hidden shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-sky-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-satellite-dish"></i> Live Weather &amp; Sea Conditions (Open-Meteo)
+                            </span>
+                            <span id="dbWeatherSourceBadge" class="text-[10px] font-mono text-sky-200 bg-sky-800/80 px-2 py-0.5 rounded">
+                                Live API
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center pt-1">
+                            <div class="bg-sky-950/50 p-2.5 rounded-xl border border-sky-800/40">
+                                <span class="text-[10px] text-sky-300 block">Suhu Udara</span>
+                                <div class="text-xl font-black text-white" id="dbWeatherTemp">--&deg;C</div>
+                            </div>
+                            <div class="bg-sky-950/50 p-2.5 rounded-xl border border-sky-800/40">
+                                <span class="text-[10px] text-sky-300 block">Kondisi Cuaca</span>
+                                <div class="text-xs font-bold text-sky-100 truncate mt-1" id="dbWeatherCond">Clear</div>
+                            </div>
+                            <div class="bg-sky-950/50 p-2.5 rounded-xl border border-sky-800/40">
+                                <span class="text-[10px] text-sky-300 block">Kecepatan Angin</span>
+                                <div class="text-sm font-bold text-white mt-1" id="dbWeatherWind">-- km/h</div>
+                            </div>
+                            <div class="bg-sky-950/50 p-2.5 rounded-xl border border-sky-800/40">
+                                <span class="text-[10px] text-sky-300 block">Kelembapan</span>
+                                <div class="text-sm font-bold text-white mt-1" id="dbWeatherHum">--%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Facilities -->
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
+                            <i class="fa-solid fa-warehouse text-blue-600"></i> Fasilitas Pelabuhan &amp; Infrastruktur Logistik
+                        </h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs" id="dbRegionFacilitiesList">
+                        </div>
+                    </div>
+
+                    <!-- Commodities -->
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
+                            <i class="fa-solid fa-wheat-awn text-amber-500"></i> Spesialisasi Komoditas Pangan &amp; Hasil Bumi
+                        </h4>
+                        <div class="flex flex-wrap gap-1.5" id="dbRegionCommoditiesList">
+                        </div>
+                    </div>
+
+                    <!-- Shipments -->
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
+                            <i class="fa-solid fa-ship text-indigo-600"></i> Pengiriman Aktif di Wilayah Ini
+                        </h4>
+                        <div class="space-y-2" id="dbRegionShipmentsList">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500 flex-shrink-0">
+                <span>Eksplorasi Pelabuhan Maritim &bull; CargoTrace</span>
+                <button type="button" onclick="closeDashboardRegionDrawer()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl transition">
+                    Tutup Info Wilayah
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Charts Row -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Status Doughnut Chart -->
@@ -372,7 +591,269 @@
 
 @push('scripts')
 <script>
+    // Dashboard Regional Intelligence Drawer Functions
+    function openDashboardRegionDrawer(locationId) {
+        const modal = document.getElementById('dbRegionModal');
+        const loading = document.getElementById('dbRegionLoading');
+        const content = document.getElementById('dbRegionContent');
+
+        modal.classList.remove('hidden');
+        loading.classList.remove('hidden');
+        content.classList.add('hidden');
+
+        fetch('/locations/' + locationId + '/details')
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    const loc = data.location;
+                    const weather = data.weather;
+                    const shipments = data.active_shipments;
+
+                    document.getElementById('dbRegionCodeBadge').innerText = loc.code;
+                    document.getElementById('dbRegionCountryBadge').innerText = loc.city + ', ' + loc.country;
+                    document.getElementById('dbRegionTitle').innerText = loc.name;
+                    document.getElementById('dbRegionDesc').innerText = loc.description || 'Fasilitas pelabuhan maritim internasional.';
+
+                    // Weather
+                    document.getElementById('dbWeatherTemp').innerHTML = (weather.temperature ?? 20) + '&deg;C';
+                    document.getElementById('dbWeatherCond').innerText = weather.condition ?? 'Normal Maritime Weather';
+                    document.getElementById('dbWeatherWind').innerText = (weather.wind_speed ?? 15) + ' ' + (weather.wind_unit ?? 'km/h');
+                    document.getElementById('dbWeatherHum').innerText = (weather.humidity ?? 70) + '%';
+                    document.getElementById('dbWeatherSourceBadge').innerText = weather.source ?? 'Open-Meteo';
+
+                    // Facilities
+                    const facList = document.getElementById('dbRegionFacilitiesList');
+                    facList.innerHTML = '';
+                    (loc.facilities || []).forEach(fac => {
+                        const item = document.createElement('div');
+                        item.className = 'flex items-center gap-2 p-2 bg-slate-50 border border-slate-200/80 rounded-xl text-slate-700';
+                        item.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600 text-xs flex-shrink-0"></i> <span class="truncate">' + fac + '</span>';
+                        facList.appendChild(item);
+                    });
+
+                    // Commodities
+                    const comList = document.getElementById('dbRegionCommoditiesList');
+                    comList.innerHTML = '';
+                    (loc.commodities || []).forEach(com => {
+                        const tag = document.createElement('span');
+                        tag.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-50 text-amber-900 border border-amber-200/80 flex items-center gap-1';
+                        tag.innerHTML = '<i class="fa-solid fa-leaf text-amber-600 text-[10px]"></i> ' + com;
+                        comList.appendChild(tag);
+                    });
+
+                    // Shipments
+                    const shipList = document.getElementById('dbRegionShipmentsList');
+                    shipList.innerHTML = '';
+                    if (shipments && shipments.length > 0) {
+                        shipments.forEach(s => {
+                            const card = document.createElement('a');
+                            card.href = '/shipments/' + s.id;
+                            card.className = 'block p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/50 transition';
+                            card.innerHTML = `
+                                <div class="flex items-center justify-between text-xs mb-1">
+                                    <span class="font-bold text-blue-600">${s.shipment_number}</span>
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">${s.current_status}</span>
+                                </div>
+                                <div class="text-[11px] text-slate-600 truncate">${(s.cargo_type || '').replace(/_/g, ' ')} &bull; Carrier: ${s.carrier ? s.carrier.name : '-'}</div>
+                            `;
+                            shipList.appendChild(card);
+                        });
+                    } else {
+                        shipList.innerHTML = '<div class="text-xs text-slate-400 italic">Tidak ada kargo aktif lainnya yang tercatat saat ini.</div>';
+                    }
+
+                    loading.classList.add('hidden');
+                    content.classList.remove('hidden');
+                }
+            })
+            .catch(err => {
+                loading.innerHTML = '<div class="text-rose-500 text-xs">Gagal memuat detail wilayah. Silakan coba kembali.</div>';
+            });
+    }
+
+    function closeDashboardRegionDrawer() {
+        document.getElementById('dbRegionModal').classList.add('hidden');
+    }
+
+    // Global Fleet Map GIS Controller
+    let globalFleetMap = null;
+    let dbCurrentTileLayer = null;
+    let liverpoolMarkerRef = null;
+    let fleetBounds = null;
+
+    const dbOsmUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+    const dbSatUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+
+    function setDashboardTileMode(mode) {
+        const mapContainer = document.getElementById('globalFleetMap');
+        const btnDark = document.getElementById('dbBtnTileDark');
+        const btnSat = document.getElementById('dbBtnTileSat');
+        const btnStreet = document.getElementById('dbBtnTileStreet');
+
+        [btnDark, btnSat, btnStreet].forEach(b => {
+            b.className = 'px-2.5 py-1 rounded-lg font-medium transition text-slate-600 hover:text-slate-900';
+        });
+
+        if (mode === 'dark') {
+            btnDark.className = 'px-2.5 py-1 rounded-lg font-medium transition text-white bg-slate-800 shadow-sm';
+            mapContainer.className = 'w-full h-[480px] sm:h-[540px] z-10 map-dark-mode';
+            if (dbCurrentTileLayer) globalFleetMap.removeLayer(dbCurrentTileLayer);
+            dbCurrentTileLayer = L.tileLayer(dbOsmUrl, { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(globalFleetMap);
+        } else if (mode === 'satellite') {
+            btnSat.className = 'px-2.5 py-1 rounded-lg font-medium transition text-white bg-slate-800 shadow-sm';
+            mapContainer.className = 'w-full h-[480px] sm:h-[540px] z-10';
+            if (dbCurrentTileLayer) globalFleetMap.removeLayer(dbCurrentTileLayer);
+            dbCurrentTileLayer = L.tileLayer(dbSatUrl, { maxZoom: 18, attribution: 'Tiles &copy; Esri' }).addTo(globalFleetMap);
+        } else {
+            btnStreet.className = 'px-2.5 py-1 rounded-lg font-medium transition text-white bg-slate-800 shadow-sm';
+            mapContainer.className = 'w-full h-[480px] sm:h-[540px] z-10';
+            if (dbCurrentTileLayer) globalFleetMap.removeLayer(dbCurrentTileLayer);
+            dbCurrentTileLayer = L.tileLayer(dbOsmUrl, { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(globalFleetMap);
+        }
+    }
+
+    function focusOnLiverpool() {
+        if (globalFleetMap) {
+            globalFleetMap.flyTo([53.465, -3.018], 8, { duration: 1.5 });
+            if (liverpoolMarkerRef) {
+                liverpoolMarkerRef.openPopup();
+            }
+        }
+    }
+
+    function fitAllFleet() {
+        if (globalFleetMap && fleetBounds) {
+            globalFleetMap.fitBounds(fleetBounds, { padding: [40, 40] });
+        } else if (globalFleetMap) {
+            globalFleetMap.setView([20, 15], 2);
+        }
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
+        // Initialize Global Map
+        globalFleetMap = L.map('globalFleetMap', {
+            zoomControl: true,
+            scrollWheelZoom: true
+        }).setView([20, 15], 2);
+
+        dbCurrentTileLayer = L.tileLayer(dbOsmUrl, {
+            maxZoom: 18,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(globalFleetMap);
+
+        const allLatLngs = [];
+        const rawLocations = @json($allLocations);
+        const rawShipments = @json($fleetShipments);
+
+        // 1. Plot Global Ports & Regional Hubs
+        rawLocations.forEach(loc => {
+            const isLiverpool = loc.code === 'GBLIV';
+            const isOrigin = loc.code === 'IDJKT' || loc.code === 'SGSIN' || loc.code === 'CNSHA';
+
+            const portIcon = L.divIcon({
+                className: 'custom-map-icon',
+                html: `
+                    <div class="relative flex items-center justify-center cursor-pointer group" onclick="openDashboardRegionDrawer(${loc.id})">
+                        <div class="absolute w-8 h-8 rounded-full ${isLiverpool ? 'bg-amber-400' : (isOrigin ? 'bg-emerald-400' : 'bg-blue-400')} sonar-pulse"></div>
+                        <div class="relative w-8 h-8 rounded-full ${isLiverpool ? 'bg-indigo-950 border-2 border-amber-300' : (isOrigin ? 'bg-emerald-600 border-2 border-white' : 'bg-blue-600 border-2 border-white')} text-white flex items-center justify-center font-bold shadow-xl group-hover:scale-125 transition-transform">
+                            <i class="fa-solid ${isLiverpool ? 'fa-anchor text-amber-300' : (isOrigin ? 'fa-warehouse' : 'fa-flag-checkered')} text-xs"></i>
+                        </div>
+                    </div>
+                `,
+                iconSize: [32, 32],
+                iconAnchor: [16, 16]
+            });
+
+            const marker = L.marker([loc.latitude, loc.longitude], { icon: portIcon }).addTo(globalFleetMap);
+            marker.bindPopup(`
+                <div class="p-3 text-slate-800 text-xs">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="font-bold ${isLiverpool ? 'text-amber-600' : 'text-blue-600'} uppercase text-[10px]">
+                            ${isLiverpool ? 'UK Maritime Hub (Liverpool)' : 'Pelabuhan Maritim'}
+                        </span>
+                        <span class="font-mono text-[10px] bg-slate-100 px-1.5 py-0.5 rounded font-bold">${loc.code}</span>
+                    </div>
+                    <div class="font-bold text-sm text-slate-900">${loc.name}</div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">${loc.city}, ${loc.country}</div>
+                    <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-[10px] text-slate-400">Koordinat: ${loc.latitude.toFixed(2)}, ${loc.longitude.toFixed(2)}</span>
+                        <button onclick="openDashboardRegionDrawer(${loc.id})" class="text-[10px] font-bold text-blue-600 hover:underline">Eksplorasi Wilayah &rarr;</button>
+                    </div>
+                </div>
+            `);
+
+            if (isLiverpool) {
+                liverpoolMarkerRef = marker;
+            }
+
+            allLatLngs.push([loc.latitude, loc.longitude]);
+        });
+
+        // 2. Plot Active Shipments & Voyage Corridors
+        rawShipments.forEach(s => {
+            if (s.origin && s.destination) {
+                const isLiverpoolShipment = s.destination.code === 'GBLIV';
+                const voyageCoords = [[s.origin.latitude, s.origin.longitude]];
+
+                // If shipment has latest tracking event coords
+                if (s.latest_tracking_event && s.latest_tracking_event.latitude && s.latest_tracking_event.longitude) {
+                    voyageCoords.push([s.latest_tracking_event.latitude, s.latest_tracking_event.longitude]);
+
+                    // Add live vessel pin
+                    if (s.current_status === 'IN_TRANSIT') {
+                        const shipIcon = L.divIcon({
+                            className: 'custom-map-icon',
+                            html: `
+                                <div class="relative flex items-center justify-center cursor-pointer group">
+                                    <div class="absolute w-10 h-10 rounded-full bg-amber-400 sonar-pulse"></div>
+                                    <div class="relative w-8 h-8 rounded-xl bg-slate-950 border-2 border-amber-400 text-amber-400 flex items-center justify-center font-bold shadow-2xl group-hover:scale-125 transition-transform">
+                                        <i class="fa-solid fa-ship text-xs"></i>
+                                    </div>
+                                </div>
+                            `,
+                            iconSize: [32, 32],
+                            iconAnchor: [16, 16]
+                        });
+
+                        const vesselM = L.marker([s.latest_tracking_event.latitude, s.latest_tracking_event.longitude], { icon: shipIcon }).addTo(globalFleetMap);
+                        vesselM.bindPopup(`
+                            <div class="p-3 text-slate-800 text-xs">
+                                <div class="flex items-center justify-between gap-2 mb-1">
+                                    <span class="font-bold text-amber-600 uppercase flex items-center gap-1">
+                                        <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span> Live Pelayaran
+                                    </span>
+                                    <span class="font-mono font-bold text-blue-600">${s.shipment_number}</span>
+                                </div>
+                                <div class="font-bold text-sm text-slate-900">${s.origin.city} &rarr; ${s.destination.city}</div>
+                                <div class="text-[11px] text-slate-600 mt-1 truncate">Komoditas: ${(s.cargo_type || '').replace(/_/g, ' ')}</div>
+                                <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px]">
+                                    <span class="text-slate-400">${s.carrier ? s.carrier.name : '-'}</span>
+                                    <a href="/shipments/${s.id}" class="font-bold text-blue-600 hover:underline">Detail Pelayaran &rarr;</a>
+                                </div>
+                            </div>
+                        `);
+                    }
+                }
+
+                voyageCoords.push([s.destination.latitude, s.destination.longitude]);
+
+                // Draw Corridor Polyline
+                L.polyline(voyageCoords, {
+                    color: isLiverpoolShipment ? '#fbbf24' : '#38bdf8',
+                    weight: isLiverpoolShipment ? 3.5 : 2,
+                    opacity: isLiverpoolShipment ? 0.9 : 0.6,
+                    dashArray: '6, 4'
+                }).addTo(globalFleetMap);
+            }
+        });
+
+        if (allLatLngs.length > 0) {
+            fleetBounds = L.latLngBounds(allLatLngs);
+        }
+
+        // ==========================================
+        // Chart.js Status & Exception Charts
+        // ==========================================
         // Status Doughnut Chart
         const statusCtx = document.getElementById('statusChart').getContext('2d');
         const statusData = @json($metrics['status_breakdown']);

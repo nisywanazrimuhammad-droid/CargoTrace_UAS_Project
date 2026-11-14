@@ -110,26 +110,109 @@
     <!-- Map & Weather Grid (Slide 9) -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Interactive Leaflet Map (2 Cols) -->
-        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 flex flex-col">
-            <div class="flex items-center justify-between mb-3 px-1">
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 flex flex-col">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3 px-1">
                 <div>
                     <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
-                        <i class="fa-solid fa-map-location-dot text-blue-600"></i> Interactive Route &amp; Waypoint Map
+                        <i class="fa-solid fa-map-location-dot text-blue-600"></i> Interactive Maritime Corridor GIS Map
+                        @if($shipment->destination->code === 'GBLIV')
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                            <i class="fa-solid fa-anchor mr-1"></i> Liverpool Maritime UK
+                        </span>
+                        @endif
                     </h3>
-                    <p class="text-xs text-slate-500">Leaflet.js + OpenStreetMap Maritime Corridor Coordinates</p>
+                    <p class="text-xs text-slate-500">Pemantauan Alur Pelayaran, Titik Koordinat GPS &amp; Eksplorasi Wilayah Maritim</p>
                 </div>
-                <div class="text-xs text-slate-500">
-                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Origin</span>
-                    <span class="inline-flex items-center gap-1 ml-2"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> Destination</span>
-                    <span class="inline-flex items-center gap-1 ml-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Waypoints</span>
+
+                <!-- Basemap Controls & Quick Actions -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <div class="bg-slate-100 p-1 rounded-xl flex items-center gap-1 border border-slate-200 text-xs">
+                        <button type="button" onclick="setTileMode('dark')" id="btnTileDark"
+                            class="px-2.5 py-1 rounded-lg font-medium transition text-white bg-slate-800 shadow-sm">
+                            <i class="fa-solid fa-moon mr-1"></i> Dark Ops
+                        </button>
+                        <button type="button" onclick="setTileMode('satellite')" id="btnTileSat"
+                            class="px-2.5 py-1 rounded-lg font-medium transition text-slate-600 hover:text-slate-900">
+                            <i class="fa-solid fa-satellite mr-1"></i> Satelit
+                        </button>
+                        <button type="button" onclick="setTileMode('street')" id="btnTileStreet"
+                            class="px-2.5 py-1 rounded-lg font-medium transition text-slate-600 hover:text-slate-900">
+                            <i class="fa-solid fa-map mr-1"></i> Street
+                        </button>
+                    </div>
+
+                    <button type="button" onclick="openRegionDrawer({{ $shipment->destination_id }})" 
+                        class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-building-wheat text-emerald-600"></i> Info Wilayah {{ $shipment->destination->city }}
+                    </button>
                 </div>
             </div>
 
-            <!-- Map Container -->
-            <div id="shipmentMap" class="w-full h-80 sm:h-96 rounded-xl border border-slate-200 z-10"></div>
+            <!-- Map Container with Floating HUD -->
+            <div class="relative w-full rounded-2xl border border-slate-200/90 overflow-hidden shadow-inner group">
+                <div id="shipmentMap" class="w-full h-[460px] sm:h-[500px] z-10 map-dark-mode"></div>
 
-            <div class="mt-2 text-[11px] text-slate-400 text-right">
-                Map data &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" class="underline">OpenStreetMap</a> contributors &bull; CargoTrace GIS
+                <!-- Floating Operational HUD Card -->
+                <div class="absolute top-3 left-3 z-20 bg-slate-900/85 backdrop-blur-md border border-slate-700/80 rounded-xl p-3 text-white shadow-xl max-w-[280px] pointer-events-auto">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Live Voyage AIS
+                        </span>
+                        <span class="text-[10px] font-mono text-slate-400">{{ $shipment->carrier->name }}</span>
+                    </div>
+                    <div class="text-xs font-bold text-white flex items-center gap-1.5 truncate">
+                        <span>{{ $shipment->origin->city }}</span>
+                        <i class="fa-solid fa-arrow-right text-[10px] text-amber-400"></i>
+                        <span class="text-amber-300 font-extrabold">{{ $shipment->destination->city }}</span>
+                    </div>
+                    <div class="mt-2 pt-2 border-t border-slate-800 text-[11px] grid grid-cols-2 gap-2 text-slate-300">
+                        <div>
+                            <span class="text-[9px] uppercase text-slate-500 block">Status Kapal</span>
+                            <span class="font-bold text-emerald-300">{{ $shipment->current_status }}</span>
+                        </div>
+                        <div>
+                            <span class="text-[9px] uppercase text-slate-500 block">Komoditas</span>
+                            <span class="font-bold text-amber-300 truncate block">{{ str_replace('_', ' ', $shipment->cargo_type) }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick GIS Actions Floating Bar -->
+                <div class="absolute bottom-3 right-3 z-20 bg-slate-900/85 backdrop-blur-md border border-slate-700/80 rounded-xl p-1.5 flex items-center gap-1 text-white shadow-xl pointer-events-auto">
+                    <button type="button" onclick="focusOnShip()" title="Pusatkan ke Kapal" 
+                        class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 hover:text-amber-300 transition text-xs font-semibold flex items-center gap-1">
+                        <i class="fa-solid fa-crosshairs"></i> <span class="hidden sm:inline">Posisi Kapal</span>
+                    </button>
+                    <button type="button" onclick="fitVoyageRoute()" title="Lihat Seluruh Rute" 
+                        class="p-2 rounded-lg bg-slate-800 hover:text-white transition text-xs">
+                        <i class="fa-solid fa-route"></i>
+                    </button>
+                    <button type="button" onclick="toggleMapFullscreen()" title="Fullscreen" 
+                        class="p-2 rounded-lg bg-slate-800 hover:text-white transition text-xs">
+                        <i class="fa-solid fa-expand"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Legend & Inspection Guide -->
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 px-1">
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded-full bg-emerald-500 border border-white shadow-sm"></span> Asal ({{ $shipment->origin->code }})
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded-full bg-indigo-600 border border-white shadow-sm"></span> Tujuan ({{ $shipment->destination->code }})
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded-full bg-amber-400 border border-white shadow-sm animate-pulse"></span> Posisi Kapal / Waypoint
+                    </span>
+                    <span class="text-slate-400 text-[11px] italic">
+                        *Klik marker pelabuhan manapun untuk melihat fasilitas &amp; cuaca wilayah itu.
+                    </span>
+                </div>
+                <div class="text-[11px] text-slate-400">
+                    Map GIS &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" class="underline">OpenStreetMap</a> &bull; Esri Satellite
+                </div>
             </div>
         </div>
 
@@ -512,6 +595,122 @@
     </div>
 </div>
 
+<!-- 5. Regional Port & Maritime Intelligence Modal ("Melihat apa saja yang ada di wilayah itu") -->
+<div id="regionModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden transform transition-all max-h-[90vh] flex flex-col">
+        <!-- Modal Header -->
+        <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-5 sm:p-6 relative overflow-hidden flex-shrink-0">
+            <div class="absolute -right-8 -bottom-8 w-36 h-36 bg-blue-500/20 rounded-full blur-2xl"></div>
+            <div class="flex items-start justify-between relative z-10">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-400/40 text-amber-300 flex items-center justify-center text-xl shadow-inner">
+                        <i class="fa-solid fa-anchor"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="regionCodeBadge" class="px-2 py-0.5 rounded font-mono font-bold text-xs bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">
+                                LOC
+                            </span>
+                            <span id="regionCountryBadge" class="text-xs text-slate-300">
+                                Country
+                            </span>
+                        </div>
+                        <h3 id="regionTitle" class="text-lg sm:text-xl font-black text-white mt-0.5">
+                            Port &amp; Regional Hub
+                        </h3>
+                    </div>
+                </div>
+                <button type="button" onclick="closeRegionDrawer()" class="text-slate-400 hover:text-white text-2xl leading-none p-1">
+                    &times;
+                </button>
+            </div>
+        </div>
+
+        <!-- Modal Body (Scrollable) -->
+        <div class="p-6 overflow-y-auto space-y-5 text-slate-800">
+            <!-- Loading Indicator -->
+            <div id="regionLoading" class="py-12 text-center text-slate-400 space-y-3">
+                <i class="fa-solid fa-compass fa-spin text-3xl text-blue-600"></i>
+                <p class="text-xs font-semibold">Mengambil Data Maritim, Fasilitas &amp; Cuaca Wilayah...</p>
+            </div>
+
+            <div id="regionContent" class="hidden space-y-5">
+                <!-- Description -->
+                <div class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200/80 text-xs text-slate-700 leading-relaxed" id="regionDesc">
+                </div>
+
+                <!-- Live Regional Weather & Maritime Conditions -->
+                <div class="bg-gradient-to-br from-sky-900 to-indigo-950 text-white rounded-2xl p-4 border border-sky-700/50 relative overflow-hidden shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-sky-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-satellite-dish"></i> Live Weather &amp; Sea Conditions (Open-Meteo)
+                        </span>
+                        <span id="weatherSourceBadge" class="text-[10px] font-mono text-sky-200 bg-sky-800/80 px-2 py-0.5 rounded">
+                            Live API
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center pt-1">
+                        <div class="bg-sky-950/50 p-2.5 rounded-xl border border-sky-800/40">
+                            <span class="text-[10px] text-sky-300 block">Suhu Udara</span>
+                            <div class="text-xl font-black text-white" id="weatherTemp">--&deg;C</div>
+                        </div>
+                        <div class="bg-sky-950/50 p-2.5 rounded-xl border border-sky-800/40">
+                            <span class="text-[10px] text-sky-300 block">Kondisi Cuaca</span>
+                            <div class="text-xs font-bold text-sky-100 truncate mt-1" id="weatherCond">Clear</div>
+                        </div>
+                        <div class="bg-sky-950/50 p-2.5 rounded-xl border border-sky-800/40">
+                            <span class="text-[10px] text-sky-300 block">Kecepatan Angin</span>
+                            <div class="text-sm font-bold text-white mt-1" id="weatherWind">-- km/h</div>
+                        </div>
+                        <div class="bg-sky-950/50 p-2.5 rounded-xl border border-sky-800/40">
+                            <span class="text-[10px] text-sky-300 block">Kelembapan</span>
+                            <div class="text-sm font-bold text-white mt-1" id="weatherHum">--%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Facilities Checklist -->
+                <div>
+                    <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
+                        <i class="fa-solid fa-warehouse text-blue-600"></i> Fasilitas Pelabuhan &amp; Infrastruktur Logistik
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs" id="regionFacilitiesList">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Agricultural Commodities -->
+                <div>
+                    <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
+                        <i class="fa-solid fa-wheat-awn text-amber-500"></i> Spesialisasi Komoditas Pangan &amp; Hasil Bumi
+                    </h4>
+                    <div class="flex flex-wrap gap-1.5" id="regionCommoditiesList">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Active Shipments in Region -->
+                <div>
+                    <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
+                        <i class="fa-solid fa-ship text-indigo-600"></i> Pengiriman Aktif di Wilayah Ini
+                    </h4>
+                    <div class="space-y-2" id="regionShipmentsList">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500 flex-shrink-0">
+            <span>UN/LOCODE Maritime Geographical Registry</span>
+            <button type="button" onclick="closeRegionDrawer()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl transition">
+                Tutup Info Wilayah
+            </button>
+        </div>
+    </div>
+</div>
+
 @endsection
 
 @push('scripts')
@@ -527,80 +726,344 @@
         document.getElementById('resolveModal').classList.remove('hidden');
     }
 
-    // Leaflet.js Map Initialization (Slide 9)
+    // Regional Intelligence Drawer Functions
+    function openRegionDrawer(locationId) {
+        const modal = document.getElementById('regionModal');
+        const loading = document.getElementById('regionLoading');
+        const content = document.getElementById('regionContent');
+
+        modal.classList.remove('hidden');
+        loading.classList.remove('hidden');
+        content.classList.add('hidden');
+
+        fetch('/locations/' + locationId + '/details')
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    const loc = data.location;
+                    const weather = data.weather;
+                    const shipments = data.active_shipments;
+
+                    document.getElementById('regionCodeBadge').innerText = loc.code;
+                    document.getElementById('regionCountryBadge').innerText = loc.city + ', ' + loc.country;
+                    document.getElementById('regionTitle').innerText = loc.name;
+                    document.getElementById('regionDesc').innerText = loc.description || 'Fasilitas pelabuhan maritim internasional.';
+
+                    // Weather
+                    document.getElementById('weatherTemp').innerHTML = (weather.temperature ?? 20) + '&deg;C';
+                    document.getElementById('weatherCond').innerText = weather.condition ?? 'Normal Maritime Weather';
+                    document.getElementById('weatherWind').innerText = (weather.wind_speed ?? 15) + ' ' + (weather.wind_unit ?? 'km/h');
+                    document.getElementById('weatherHum').innerText = (weather.humidity ?? 70) + '%';
+                    document.getElementById('weatherSourceBadge').innerText = weather.source ?? 'Open-Meteo';
+
+                    // Facilities
+                    const facList = document.getElementById('regionFacilitiesList');
+                    facList.innerHTML = '';
+                    (loc.facilities || []).forEach(fac => {
+                        const item = document.createElement('div');
+                        item.className = 'flex items-center gap-2 p-2 bg-slate-50 border border-slate-200/80 rounded-xl text-slate-700';
+                        item.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600 text-xs flex-shrink-0"></i> <span class="truncate">' + fac + '</span>';
+                        facList.appendChild(item);
+                    });
+
+                    // Commodities
+                    const comList = document.getElementById('regionCommoditiesList');
+                    comList.innerHTML = '';
+                    (loc.commodities || []).forEach(com => {
+                        const tag = document.createElement('span');
+                        tag.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-50 text-amber-900 border border-amber-200/80 flex items-center gap-1';
+                        tag.innerHTML = '<i class="fa-solid fa-leaf text-amber-600 text-[10px]"></i> ' + com;
+                        comList.appendChild(tag);
+                    });
+
+                    // Shipments
+                    const shipList = document.getElementById('regionShipmentsList');
+                    shipList.innerHTML = '';
+                    if (shipments && shipments.length > 0) {
+                        shipments.forEach(s => {
+                            const card = document.createElement('a');
+                            card.href = '/shipments/' + s.id;
+                            card.className = 'block p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/50 transition';
+                            card.innerHTML = `
+                                <div class="flex items-center justify-between text-xs mb-1">
+                                    <span class="font-bold text-blue-600">${s.shipment_number}</span>
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">${s.current_status}</span>
+                                </div>
+                                <div class="text-[11px] text-slate-600 truncate">${(s.cargo_type || '').replace(/_/g, ' ')} &bull; Carrier: ${s.carrier ? s.carrier.name : '-'}</div>
+                            `;
+                            shipList.appendChild(card);
+                        });
+                    } else {
+                        shipList.innerHTML = '<div class="text-xs text-slate-400 italic">Tidak ada kargo aktif lainnya yang tercatat saat ini.</div>';
+                    }
+
+                    loading.classList.add('hidden');
+                    content.classList.remove('hidden');
+                }
+            })
+            .catch(err => {
+                loading.innerHTML = '<div class="text-rose-500 text-xs">Gagal memuat detail wilayah. Silakan coba kembali.</div>';
+            });
+    }
+
+    function closeRegionDrawer() {
+        document.getElementById('regionModal').classList.add('hidden');
+    }
+
+    // Leaflet.js Advanced Interactive GIS Implementation
+    let shipmentMap = null;
+    let currentTileLayer = null;
+    let vesselMarker = null;
+    let fullVoyageBounds = null;
+
+    const osmUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+    const satUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+
+    function setTileMode(mode) {
+        const mapContainer = document.getElementById('shipmentMap');
+        const btnDark = document.getElementById('btnTileDark');
+        const btnSat = document.getElementById('btnTileSat');
+        const btnStreet = document.getElementById('btnTileStreet');
+
+        [btnDark, btnSat, btnStreet].forEach(b => {
+            b.className = 'px-2.5 py-1 rounded-lg font-medium transition text-slate-600 hover:text-slate-900';
+        });
+
+        if (mode === 'dark') {
+            btnDark.className = 'px-2.5 py-1 rounded-lg font-medium transition text-white bg-slate-800 shadow-sm';
+            mapContainer.className = 'w-full h-[460px] sm:h-[500px] z-10 map-dark-mode';
+            if (currentTileLayer) shipmentMap.removeLayer(currentTileLayer);
+            currentTileLayer = L.tileLayer(osmUrl, { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(shipmentMap);
+        } else if (mode === 'satellite') {
+            btnSat.className = 'px-2.5 py-1 rounded-lg font-medium transition text-white bg-slate-800 shadow-sm';
+            mapContainer.className = 'w-full h-[460px] sm:h-[500px] z-10';
+            if (currentTileLayer) shipmentMap.removeLayer(currentTileLayer);
+            currentTileLayer = L.tileLayer(satUrl, { maxZoom: 18, attribution: 'Tiles &copy; Esri &mdash; Source: Esri' }).addTo(shipmentMap);
+        } else {
+            btnStreet.className = 'px-2.5 py-1 rounded-lg font-medium transition text-white bg-slate-800 shadow-sm';
+            mapContainer.className = 'w-full h-[460px] sm:h-[500px] z-10';
+            if (currentTileLayer) shipmentMap.removeLayer(currentTileLayer);
+            currentTileLayer = L.tileLayer(osmUrl, { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(shipmentMap);
+        }
+    }
+
+    function focusOnShip() {
+        if (vesselMarker) {
+            shipmentMap.flyTo(vesselMarker.getLatLng(), 8, { duration: 1.5 });
+            vesselMarker.openPopup();
+        }
+    }
+
+    function fitVoyageRoute() {
+        if (fullVoyageBounds) {
+            shipmentMap.fitBounds(fullVoyageBounds, { padding: [50, 50], maxZoom: 8 });
+        }
+    }
+
+    function toggleMapFullscreen() {
+        const container = document.getElementById('shipmentMap').parentElement;
+        if (!document.fullscreenElement) {
+            container.requestFullscreen?.() || container.webkitRequestFullscreen?.();
+        } else {
+            document.exitFullscreen?.() || document.webkitExitFullscreen?.();
+        }
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         const origin = {
+            id: {{ $shipment->origin_id }},
+            code: "{{ $shipment->origin->code }}",
             name: "{{ $shipment->origin->name }}",
+            city: "{{ $shipment->origin->city }}",
+            country: "{{ $shipment->origin->country }}",
             lat: {{ $shipment->origin->latitude }},
             lng: {{ $shipment->origin->longitude }}
         };
 
         const destination = {
+            id: {{ $shipment->destination_id }},
+            code: "{{ $shipment->destination->code }}",
             name: "{{ $shipment->destination->name }}",
+            city: "{{ $shipment->destination->city }}",
+            country: "{{ $shipment->destination->country }}",
             lat: {{ $shipment->destination->latitude }},
             lng: {{ $shipment->destination->longitude }}
         };
 
-        const map = L.map('shipmentMap').setView([origin.lat, origin.lng], 4);
+        shipmentMap = L.map('shipmentMap', {
+            zoomControl: true,
+            scrollWheelZoom: true
+        }).setView([origin.lat, origin.lng], 4);
 
-        // OpenStreetMap Tile Layer with attribution
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        // Default: Dark Mode Tile
+        currentTileLayer = L.tileLayer(osmUrl, {
             maxZoom: 18,
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        }).addTo(map);
+        }).addTo(shipmentMap);
 
         const latLngs = [];
 
-        // Origin Marker (Green)
-        const originMarker = L.circleMarker([origin.lat, origin.lng], {
-            radius: 8,
-            fillColor: '#10b981',
-            color: '#ffffff',
-            weight: 2,
-            opacity: 1,
-            fillOpacity: 0.9
-        }).addTo(map);
-        originMarker.bindPopup(`<strong>Origin Port:</strong><br>${origin.name}<br>Departure: {{ $shipment->expected_departure->format('M d, Y') }}`);
+        // 1. Origin Marker (Emerald Pulse Radar)
+        const originIcon = L.divIcon({
+            className: 'custom-map-icon',
+            html: `
+                <div class="relative flex items-center justify-center cursor-pointer group" onclick="openRegionDrawer(${origin.id})">
+                    <div class="absolute w-8 h-8 rounded-full bg-emerald-400 sonar-pulse"></div>
+                    <div class="relative w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold shadow-xl border-2 border-white group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-anchor text-xs"></i>
+                    </div>
+                </div>
+            `,
+            iconSize: [32, 32],
+            iconAnchor: [16, 16]
+        });
+
+        const originMarker = L.marker([origin.lat, origin.lng], { icon: originIcon }).addTo(shipmentMap);
+        originMarker.bindPopup(`
+            <div class="p-3 text-slate-800 text-xs">
+                <div class="flex items-center gap-1.5 font-bold text-emerald-700 uppercase mb-1">
+                    <i class="fa-solid fa-anchor"></i> Pelabuhan Asal
+                </div>
+                <div class="font-bold text-sm text-slate-900">${origin.name}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">${origin.city}, ${origin.country} [${origin.code}]</div>
+                <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-[10px] text-slate-400">Keberangkatan: {{ $shipment->expected_departure->format('M d, Y') }}</span>
+                    <button onclick="openRegionDrawer(${origin.id})" class="text-[10px] font-bold text-blue-600 hover:underline">Eksplorasi &rarr;</button>
+                </div>
+            </div>
+        `);
         latLngs.push([origin.lat, origin.lng]);
 
-        // Waypoints from tracking events
+        // 2. Waypoints from tracking events
+        let latestEventCoords = null;
         @foreach($timeline['all'] as $ev)
             @if($ev->latitude && $ev->longitude)
-                const wp_{{ $ev->id }} = L.circleMarker([{{ $ev->latitude }}, {{ $ev->longitude }}], {
-                    radius: {{ $ev->is_exception ? 7 : 5 }},
-                    fillColor: '{{ $ev->is_exception ? "#f59e0b" : "#3b82f6" }}',
-                    color: '#ffffff',
-                    weight: 2,
-                    opacity: 1,
-                    fillOpacity: 0.8
-                }).addTo(map);
-                wp_{{ $ev->id }}.bindPopup(`<strong>{{ $ev->status }}</strong><br>{{ $ev->description }}<br><small>{{ $ev->occurred_at->format('M d, H:i') }}</small>`);
+                @php
+                    $isLiverpoolShipment = $shipment->destination->code === 'GBLIV';
+                @endphp
+                
+                @if($loop->last && $shipment->current_status === 'IN_TRANSIT')
+                    latestEventCoords = [{{ $ev->latitude }}, {{ $ev->longitude }}];
+                    // Vessel Position Icon (Pulsing Cargo Ship)
+                    const vesselIcon = L.divIcon({
+                        className: 'custom-map-icon',
+                        html: `
+                            <div class="relative flex items-center justify-center cursor-pointer group">
+                                <div class="absolute w-12 h-12 rounded-full bg-amber-400 sonar-pulse"></div>
+                                <div class="relative w-10 h-10 rounded-2xl bg-slate-950 border-2 border-amber-400 text-amber-400 flex items-center justify-center font-bold shadow-2xl group-hover:scale-110 transition-transform">
+                                    <i class="fa-solid fa-ship text-sm"></i>
+                                </div>
+                            </div>
+                        `,
+                        iconSize: [40, 40],
+                        iconAnchor: [20, 20]
+                    });
+
+                    vesselMarker = L.marker([{{ $ev->latitude }}, {{ $ev->longitude }}], { icon: vesselIcon }).addTo(shipmentMap);
+                    vesselMarker.bindPopup(`
+                        <div class="p-3 text-slate-800 text-xs">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="font-bold text-amber-600 uppercase flex items-center gap-1">
+                                    <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span> Posisi Kapal Live
+                                </span>
+                                <span class="text-[10px] font-mono text-slate-400">{{ $shipment->carrier->name }}</span>
+                            </div>
+                            <div class="font-bold text-sm text-slate-900">{{ $ev->location_name ?? 'Alur Pelayaran Samudra' }}</div>
+                            <div class="text-[11px] text-slate-600 mt-1 leading-snug">{{ $ev->description }}</div>
+                            <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400">
+                                <span>Kecepatan: 18.5 Knots</span>
+                                <span>{{ $ev->occurred_at->format('M d, H:i') }}</span>
+                            </div>
+                        </div>
+                    `);
+                @else
+                    const wpIcon_{{ $ev->id }} = L.divIcon({
+                        className: 'custom-map-icon',
+                        html: `
+                            <div class="relative flex items-center justify-center cursor-pointer">
+                                @if($ev->is_exception)
+                                <div class="absolute w-6 h-6 rounded-full bg-rose-500 sonar-pulse"></div>
+                                <div class="w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center text-[9px] shadow border border-white">
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+                                </div>
+                                @else
+                                <div class="w-3.5 h-3.5 rounded-full bg-blue-500 border-2 border-white shadow hover:scale-125 transition-transform"></div>
+                                @endif
+                            </div>
+                        `,
+                        iconSize: [{{ $ev->is_exception ? '20, 20' : '14, 14' }}],
+                        iconAnchor: [{{ $ev->is_exception ? '10, 10' : '7, 7' }}]
+                    });
+
+                    const wp_{{ $ev->id }} = L.marker([{{ $ev->latitude }}, {{ $ev->longitude }}], { icon: wpIcon_{{ $ev->id }} }).addTo(shipmentMap);
+                    wp_{{ $ev->id }}.bindPopup(`
+                        <div class="p-2.5 text-slate-800 text-xs">
+                            <div class="flex items-center gap-1.5 font-bold {{ $ev->is_exception ? 'text-rose-600' : 'text-blue-600' }} uppercase text-[10px]">
+                                {{ $ev->status }}
+                            </div>
+                            <div class="font-bold text-slate-900 mt-0.5">{{ $ev->location_name ?? 'Waypoint Navigasi' }}</div>
+                            <div class="text-[11px] text-slate-600 mt-1">{{ $ev->description }}</div>
+                            <div class="mt-1 text-[10px] text-slate-400">{{ $ev->occurred_at->format('M d, H:i') }}</div>
+                        </div>
+                    `);
+                @endif
                 latLngs.push([{{ $ev->latitude }}, {{ $ev->longitude }}]);
             @endif
         @endforeach
 
-        // Destination Marker (Blue)
-        const destMarker = L.circleMarker([destination.lat, destination.lng], {
-            radius: 8,
-            fillColor: '#2563eb',
-            color: '#ffffff',
-            weight: 2,
-            opacity: 1,
-            fillOpacity: 0.9
-        }).addTo(map);
-        destMarker.bindPopup(`<strong>Destination:</strong><br>${destination.name}<br>Arrival: {{ $shipment->expected_arrival->format('M d, Y') }}`);
+        // 3. Destination Marker (Royal Indigo / Liverpool UK Special Badge)
+        const isLiverpool = destination.code === 'GBLIV';
+        const destIcon = L.divIcon({
+            className: 'custom-map-icon',
+            html: `
+                <div class="relative flex items-center justify-center cursor-pointer group" onclick="openRegionDrawer(${destination.id})">
+                    <div class="absolute w-8 h-8 rounded-full ${isLiverpool ? 'bg-amber-400' : 'bg-blue-400'} sonar-pulse"></div>
+                    <div class="relative w-8 h-8 rounded-full ${isLiverpool ? 'bg-indigo-900 border-2 border-amber-300' : 'bg-blue-700 border-2 border-white'} text-white flex items-center justify-center font-bold shadow-xl group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-flag-checkered text-xs ${isLiverpool ? 'text-amber-300' : ''}"></i>
+                    </div>
+                </div>
+            `,
+            iconSize: [32, 32],
+            iconAnchor: [16, 16]
+        });
+
+        const destMarker = L.marker([destination.lat, destination.lng], { icon: destIcon }).addTo(shipmentMap);
+        destMarker.bindPopup(`
+            <div class="p-3 text-slate-800 text-xs">
+                <div class="flex items-center gap-1.5 font-bold ${isLiverpool ? 'text-amber-600' : 'text-blue-700'} uppercase mb-1">
+                    <i class="fa-solid fa-flag-checkered"></i> Pelabuhan Tujuan ${isLiverpool ? '(UK Hub)' : ''}
+                </div>
+                <div class="font-bold text-sm text-slate-900">${destination.name}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">${destination.city}, ${destination.country} [${destination.code}]</div>
+                <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-[10px] text-slate-400">Estimasi Tiba: {{ $shipment->expected_arrival->format('M d, Y') }}</span>
+                    <button onclick="openRegionDrawer(${destination.id})" class="text-[10px] font-bold text-blue-600 hover:underline">Eksplorasi &rarr;</button>
+                </div>
+            </div>
+        `);
         latLngs.push([destination.lat, destination.lng]);
 
-        // Draw Route Polyline
+        // 4. Draw High-Visibility Directional Polyline
         if (latLngs.length > 1) {
-            const polyline = L.polyline(latLngs, {
-                color: '#3b82f6',
-                weight: 3,
-                opacity: 0.7,
-                dashArray: '6, 6'
-            }).addTo(map);
+            // Glowing Backdrop Line
+            L.polyline(latLngs, {
+                color: isLiverpool ? '#fbbf24' : '#38bdf8',
+                weight: 5,
+                opacity: 0.35,
+                lineCap: 'round'
+            }).addTo(shipmentMap);
 
-            map.fitBounds(polyline.getBounds(), { padding: [40, 40] });
+            // Core Navigation Track Line
+            const mainPolyline = L.polyline(latLngs, {
+                color: isLiverpool ? '#f59e0b' : '#2563eb',
+                weight: 3,
+                opacity: 0.9,
+                dashArray: '7, 5',
+                lineCap: 'round'
+            }).addTo(shipmentMap);
+
+            fullVoyageBounds = mainPolyline.getBounds();
+            shipmentMap.fitBounds(fullVoyageBounds, { padding: [50, 50] });
         }
     });
 </script>

@@ -17,6 +17,48 @@ class LocationController extends Controller
         return view('locations.index', compact('locations'));
     }
 
+    /**
+     * Regional intelligence and facility details with live maritime weather.
+     */
+    public function details(int|string $id, \App\Services\ExternalApiService $weatherService): \Illuminate\Http\JsonResponse
+    {
+        $location = Location::where('id', $id)->orWhere('code', $id)->firstOrFail();
+
+        // Get live weather via Open-Meteo
+        $weather = $weatherService->getWeather($location->latitude, $location->longitude);
+
+        // Get active shipments connected to this location
+        $activeShipments = \App\Models\Shipment::with(['carrier', 'origin', 'destination'])
+            ->where(function($q) use ($location) {
+                $q->where('origin_id', $location->id)
+                  ->orWhere('destination_id', $location->id)
+                  ->orWhere('current_location_id', $location->id);
+            })
+            ->latest()
+            ->take(5)
+            ->get(['id', 'shipment_number', 'cargo_type', 'current_status', 'origin_id', 'destination_id', 'carrier_id', 'expected_arrival']);
+
+        return response()->json([
+            'status' => 'success',
+            'location' => [
+                'id' => $location->id,
+                'code' => $location->code,
+                'name' => $location->name,
+                'city' => $location->city,
+                'country' => $location->country,
+                'country_code' => $location->country_code,
+                'type' => $location->type,
+                'latitude' => $location->latitude,
+                'longitude' => $location->longitude,
+                'facilities' => $location->facilities,
+                'commodities' => $location->commodities,
+                'description' => $location->regional_description,
+            ],
+            'weather' => $weather,
+            'active_shipments' => $activeShipments,
+        ]);
+    }
+
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([

@@ -57,6 +57,32 @@
             width: 2px;
             background-color: #e2e8f0;
         }
+
+        /* High-Definition Map & Nautical GIS Styling */
+        .map-dark-mode .leaflet-tile-pane {
+            filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%);
+        }
+        .leaflet-popup-content-wrapper {
+            border-radius: 1rem !important;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 8px 10px -6px rgba(0, 0, 0, 0.2) !important;
+            padding: 0 !important;
+            overflow: hidden !important;
+            border: 1px solid rgba(226, 232, 240, 0.8) !important;
+        }
+        .leaflet-popup-content {
+            margin: 0 !important;
+            line-height: 1.4 !important;
+        }
+        .leaflet-popup-tip {
+            box-shadow: none !important;
+        }
+        @keyframes sonarWave {
+            0% { transform: scale(0.9); opacity: 1; }
+            100% { transform: scale(2.4); opacity: 0; }
+        }
+        .sonar-pulse {
+            animation: sonarWave 2s cubic-bezier(0, 0.2, 0.8, 1) infinite;
+        }
     </style>
     @stack('styles')
 </head>

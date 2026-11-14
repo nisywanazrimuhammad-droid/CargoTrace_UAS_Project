@@ -50,4 +50,21 @@ class LocationController extends Controller
             'data' => $location,
         ], 201);
     }
+
+    public function show(int|string $id, \App\Services\ExternalApiService $weatherService): JsonResponse
+    {
+        $location = Location::where('id', $id)->orWhere('code', $id)->firstOrFail();
+        $weather = $weatherService->getWeather($location->latitude, $location->longitude);
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'location' => $location,
+                'facilities' => $location->facilities,
+                'commodities' => $location->commodities,
+                'regional_description' => $location->regional_description,
+                'weather' => $weather,
+            ],
+        ], 200);
+    }
 }

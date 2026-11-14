@@ -50,6 +50,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/carriers', [CarrierController::class, 'index']);
     Route::post('/carriers', [CarrierController::class, 'store']);
     Route::get('/locations', [LocationController::class, 'index']);
+    Route::get('/locations/{id}', [LocationController::class, 'show']);
     Route::post('/locations', [LocationController::class, 'store']);
 
     // Operational Analytics, Weather & External APIs

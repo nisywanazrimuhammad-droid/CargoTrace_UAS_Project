@@ -96,6 +96,7 @@ class DatabaseSeeder extends Seeder
             ['code' => 'USLAX', 'name' => 'Port of Los Angeles', 'city' => 'Los Angeles', 'country' => 'United States', 'country_code' => 'US', 'type' => 'PORT', 'latitude' => 33.7432000, 'longitude' => -118.2673000],
             ['code' => 'AUBNE', 'name' => 'Port of Brisbane', 'city' => 'Brisbane', 'country' => 'Australia', 'country_code' => 'AU', 'type' => 'PORT', 'latitude' => -27.3833000, 'longitude' => 153.1667000],
             ['code' => 'AUSYD', 'name' => 'Port of Botany / Sydney', 'city' => 'Sydney', 'country' => 'Australia', 'country_code' => 'AU', 'type' => 'PORT', 'latitude' => -33.9800000, 'longitude' => 151.2167000],
+            ['code' => 'GBLIV', 'name' => 'Port of Liverpool (Royal Seaforth)', 'city' => 'Liverpool', 'country' => 'United Kingdom', 'country_code' => 'GB', 'type' => 'PORT', 'latitude' => 53.4650000, 'longitude' => -3.0180000],
         ];
 
         $locations = [];
@@ -460,6 +461,81 @@ class DatabaseSeeder extends Seeder
             'volume' => 20.00,
             'hs_code' => '1006.40',
         ]);
+
+        // ==========================================
+        // 7b. SHIPMENT 6: GROUP A (Southeast Asia -> Liverpool, UK | Threshold: 12h | On-Time High-Profile Voyage)
+        // ==========================================
+        $s6ExpDep = Carbon::now()->subDays(16);
+        $s6ExpArr = Carbon::now()->addDays(2);
+        $s6EstArr = Carbon::now()->addDays(2); // On-time voyage
+
+        $s6 = Shipment::updateOrCreate(
+            ['shipment_number' => 'CT-2026-0006'],
+            [
+                'customer_id' => $customer1->id,
+                'carrier_id' => $carriers['MSK']->id,
+                'origin_id' => $locations['IDJKT']->id,
+                'destination_id' => $locations['GBLIV']->id,
+                'current_location_id' => null,
+                'cargo_type' => 'KOPI_DAN_KAKAO_ORGANIK',
+                'weight' => 26000.00,
+                'volume' => 68.00,
+                'expected_departure' => $s6ExpDep,
+                'expected_arrival' => $s6ExpArr,
+                'estimated_arrival' => $s6EstArr,
+                'actual_departure' => $s6ExpDep,
+                'current_status' => Shipment::STATUS_IN_TRANSIT,
+                'group_scenario' => 'GROUP_A',
+                'notes' => 'Komoditas pangan hasil bumi ekspor: Kopi Mandheling & Kakao Organik Bali tujuan Royal Seaforth Container Terminal, Port of Liverpool (UK).',
+            ]
+        );
+        $etaService->evaluateDelay($s6);
+
+        ShipmentItem::firstOrCreate([
+            'shipment_id' => $s6->id,
+            'description' => 'Biji Kopi Arabika Mandheling Single Origin Grade 1 (Green Beans)',
+            'quantity' => 400,
+            'weight' => 20000.00,
+            'volume' => 52.00,
+            'hs_code' => '0901.11',
+        ]);
+
+        ShipmentItem::firstOrCreate([
+            'shipment_id' => $s6->id,
+            'description' => 'Biji Kakao Fermentasi Organik Single Origin Bali',
+            'quantity' => 100,
+            'weight' => 6000.00,
+            'volume' => 16.00,
+            'hs_code' => '1801.00',
+        ]);
+
+        // Maritime Waypoints leading to Liverpool
+        $waypointsS6 = [
+            ['status' => 'CREATED', 'desc' => 'Booking kargo ekspor biji kopi & kakao terdaftar tujuan Port of Liverpool (UK).', 'loc' => 'Tanjung Priok, Jakarta', 'lat' => -6.1018, 'lng' => 106.8837, 'days' => 18],
+            ['status' => 'PICKED_UP', 'desc' => 'Kontainer food-grade kedap udara dimuat ke kapal Maersk Mc-Kinney Moller di Dermaga Ekspor JICT.', 'loc' => 'Terminal Petikemas Tanjung Priok 1', 'lat' => -6.1018, 'lng' => 106.8837, 'days' => 16],
+            ['status' => 'IN_TRANSIT', 'desc' => 'Bongkar muat dan clearance transshipment pelayaran di Selat Singapura.', 'loc' => 'Port of Singapore Maritime Hub', 'lat' => 1.2644, 'lng' => 103.8400, 'days' => 14],
+            ['status' => 'IN_TRANSIT', 'desc' => 'Melintasi perairan Samudra Hindia bagian selatan Sri Lanka pada kecepatan 19 knot.', 'loc' => 'Samudra Hindia (South Sri Lanka)', 'lat' => 5.9000, 'lng' => 80.5000, 'days' => 11],
+            ['status' => 'IN_TRANSIT', 'desc' => 'Memasuki Selat Bab-el-Mandeb dan Laut Merah dengan pengawalan armada navigasi internasional.', 'loc' => 'Selat Bab-el-Mandeb & Laut Merah', 'lat' => 12.5800, 'lng' => 43.3300, 'days' => 8],
+            ['status' => 'IN_TRANSIT', 'desc' => 'Melewati Terusan Suez menuju Laut Mediterania; suhu kontainer kopi terpantau stabil pada 20°C.', 'loc' => 'Terusan Suez / Port Said Gate', 'lat' => 31.2600, 'lng' => 32.3000, 'days' => 5],
+            ['status' => 'IN_TRANSIT', 'desc' => 'Melintasi Selat Gibraltar menuju Samudra Atlantik Utara.', 'loc' => 'Selat Gibraltar Maritime Corridor', 'lat' => 36.0000, 'lng' => -5.3500, 'days' => 2],
+            ['status' => 'IN_TRANSIT', 'desc' => 'Melintasi Teluk Biscay mendekati perairan Celtic Sea menuju pantai barat Britania Raya.', 'loc' => 'Celtic Sea Maritime Approach', 'lat' => 48.5000, 'lng' => -6.5000, 'days' => 1],
+            ['status' => 'IN_TRANSIT', 'desc' => '[POSISI TERKINI] Kapal berlayar di alur masuk Teluk Liverpool & Muara Sungai Mersey menuju Dermaga Royal Seaforth Container Terminal (Liverpool2).', 'loc' => 'Alur Masuk Teluk Liverpool / Mersey Estuary', 'lat' => 53.4800, 'lng' => -3.1500, 'days' => 0],
+        ];
+
+        foreach ($waypointsS6 as $idx => $wp) {
+            TrackingEvent::firstOrCreate([
+                'shipment_id' => $s6->id,
+                'status' => $wp['status'],
+                'description' => $wp['desc'],
+            ], [
+                'location_name' => $wp['loc'],
+                'latitude' => $wp['lat'],
+                'longitude' => $wp['lng'],
+                'occurred_at' => $wp['days'] > 0 ? Carbon::now()->subDays($wp['days']) : Carbon::now()->subHours(2),
+                'is_exception' => false,
+                'user_id' => $operator->id,
+            ]);
+        }
 
         // 8. Notifications
         Notification::firstOrCreate([
