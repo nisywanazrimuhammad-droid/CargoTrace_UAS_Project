@@ -94,12 +94,15 @@
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Cargo Type *</label>
                     <select name="cargo_type" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-blue-500">
-                        <option value="GENERAL_CARGO">GENERAL CARGO</option>
-                        <option value="ELECTRONICS">ELECTRONICS</option>
-                        <option value="PERISHABLES">PERISHABLES (REEFER)</option>
-                        <option value="MACHINERY">HEAVY MACHINERY</option>
-                        <option value="TEXTILES">TEXTILES &amp; APPAREL</option>
-                        <option value="HAZARDOUS">HAZARDOUS MATERIALS</option>
+                        <option value="BIJI_KOPI_ARABIKA">BIJI KOPI ARABIKA &amp; ROBUSTA</option>
+                        <option value="REMPAH_REMPAH">REMPAH-REMPAH (PALA, LADA, CENGKEH)</option>
+                        <option value="BERAS_ORGANIK">BERAS &amp; SEREAL PANGAN POKOK</option>
+                        <option value="HASIL_LAUT_BEKU">HASIL LAUT &amp; IKAN BEKU (COLD CHAIN REEFER)</option>
+                        <option value="BUAH_TROPIS_SEGAR">BUAH TROPIS &amp; SAYUR SEGAR (CA REEFER)</option>
+                        <option value="MINYAK_NABATI">MINYAK KELAPA SAWIT / NABATI PANGAN</option>
+                        <option value="KAKAO_COKLAT">BIJI KAKAO / COKELAT FERMENTASI</option>
+                        <option value="GULA_TEBU">GULA PASIR &amp; GULA TEBU KRISTAL</option>
+                        <option value="KOMODITAS_PANGAN">KOMODITAS PANGAN LAINNYA</option>
                     </select>
                 </div>
 
@@ -142,15 +145,15 @@
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
                 <div class="sm:col-span-2">
                     <label class="block text-[11px] font-semibold text-slate-600 mb-1">Description</label>
-                    <input type="text" name="items[0][description]" value="{{ old('items.0.description', 'Standard containerized industrial cargo') }}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    <input type="text" name="items[0][description]" value="{{ old('items.0.description', 'Biji Kopi Arabika Organik Grade 1 (Hermetic Bags)') }}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800">
                 </div>
                 <div>
-                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Quantity</label>
-                    <input type="number" name="items[0][quantity]" value="{{ old('items.0.quantity', 1) }}" min="1" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Quantity (Karung/Peti)</label>
+                    <input type="number" name="items[0][quantity]" value="{{ old('items.0.quantity', 400) }}" min="1" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800">
                 </div>
                 <div>
                     <label class="block text-[11px] font-semibold text-slate-600 mb-1">HS Code</label>
-                    <input type="text" name="items[0][hs_code]" value="{{ old('items.0.hs_code', '8471.30') }}" placeholder="8471.30" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    <input type="text" name="items[0][hs_code]" value="{{ old('items.0.hs_code', '0901.11') }}" placeholder="0901.11" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800">
                 </div>
             </div>
         </div>

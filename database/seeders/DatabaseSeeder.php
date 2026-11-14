@@ -27,7 +27,7 @@ class DatabaseSeeder extends Seeder
         SystemSetting::set('active_scenario', 'ALL', 'Unified default scenario view');
         SystemSetting::set('app_version', '1.0.0-UAS', 'CargoTrace UAS Version');
 
-        // 2. Users (Admin, Operator, Customer)
+        // 2. Users (Admin, Operator, Customer) - Perusahaan Pangan & Komoditas Hasil Bumi
         $admin = User::firstOrCreate(
             ['email' => 'admin@cargotrace.com'],
             [
@@ -35,40 +35,40 @@ class DatabaseSeeder extends Seeder
                 'password' => Hash::make('password123'),
                 'role' => 'admin',
                 'phone' => '+62 811 0000 001',
-                'company_name' => 'CargoTrace Central HQ',
+                'company_name' => 'CargoTrace Agro-Logistics Central HQ',
             ]
         );
 
         $operator = User::firstOrCreate(
             ['email' => 'operator@cargotrace.com'],
             [
-                'name' => 'Logistics Dispatcher',
+                'name' => 'Budi Santoso (Logistics Dispatcher)',
                 'password' => Hash::make('password123'),
                 'role' => 'operator',
                 'phone' => '+62 811 0000 002',
-                'company_name' => 'Global Marine Operations',
+                'company_name' => 'Biro Distribusi Pangan & Maritim',
             ]
         );
 
         $customer1 = User::firstOrCreate(
             ['email' => 'customer@cargotrace.com'],
             [
-                'name' => 'John Doe',
+                'name' => 'Hendra Pratama',
                 'password' => Hash::make('password123'),
                 'role' => 'customer',
                 'phone' => '+62 812 3456 789',
-                'company_name' => 'Pacific Tech Components Ltd',
+                'company_name' => 'PT Nusantara Agro Mandiri',
             ]
         );
 
         $customer2 = User::firstOrCreate(
             ['email' => 'shipper@acme.com'],
             [
-                'name' => 'Sarah Connor',
+                'name' => 'Siti Nurhaliza',
                 'password' => Hash::make('password123'),
                 'role' => 'customer',
                 'phone' => '+62 813 9876 543',
-                'company_name' => 'Acme International Trade',
+                'company_name' => 'CV Sumatra Pangan Makmur',
             ]
         );
 
@@ -107,10 +107,10 @@ class DatabaseSeeder extends Seeder
         // 5. SHIPMENTS: GROUP A (SE Asia -> Europe | Threshold: 12h | Main Exception: CUSTOMS_HOLD | KPI: On-Time Rate)
         // ==========================================
 
-        // Shipment 1: Group A - Delayed by Customs Hold (>12h threshold)
+        // Shipment 1: Group A - Biji Kopi Arabika Hasil Bumi (Customs Phytosanitary Hold > 12h)
         $s1ExpDep = Carbon::now()->subDays(10);
         $s1ExpArr = Carbon::now()->addDays(12);
-        $s1EstArr = Carbon::now()->addDays(12)->addHours(14); // 14 hours delayed (> 12h threshold)
+        $s1EstArr = Carbon::now()->addDays(12)->addHours(14); // 14 jam delay (> 12h threshold)
 
         $s1 = Shipment::updateOrCreate(
             ['shipment_number' => 'CT-2026-0001'],
@@ -120,34 +120,43 @@ class DatabaseSeeder extends Seeder
                 'origin_id' => $locations['IDJKT']->id,
                 'destination_id' => $locations['NLRTM']->id,
                 'current_location_id' => $locations['SGSIN']->id,
-                'cargo_type' => 'ELECTRONICS',
+                'cargo_type' => 'BIJI_KOPI_ARABIKA',
                 'weight' => 24500.00,
-                'volume' => 68.40,
+                'volume' => 64.00,
                 'expected_departure' => $s1ExpDep,
                 'expected_arrival' => $s1ExpArr,
                 'estimated_arrival' => $s1EstArr,
                 'actual_departure' => $s1ExpDep->copy()->addHours(2),
                 'current_status' => Shipment::STATUS_IN_TRANSIT,
                 'group_scenario' => 'GROUP_A',
-                'notes' => 'High-value semiconductor cargo requiring continuous GPS and temperature tracking.',
+                'notes' => 'Komoditas pangan hasil bumi: Biji Kopi Arabika Gayo & Toraja Organik dalam karung goni hermetik (bebas kelembapan).',
             ]
         );
-        $etaService->evaluateDelay($s1, '14h delay incurred due to port customs inspection (exceeds Group A 12h threshold)');
+        $etaService->evaluateDelay($s1, '14h delay akibat pemeriksaan karantina phytosanitary & residu organik EU di pelabuhan transit (melebihi threshold Group A: 12h)');
 
         ShipmentItem::firstOrCreate([
             'shipment_id' => $s1->id,
-            'description' => 'Automotive Microcontroller Units (MCU)',
-            'quantity' => 12000,
-            'weight' => 14000.00,
-            'volume' => 38.00,
-            'hs_code' => '8542.31',
+            'description' => 'Biji Kopi Arabika Gayo Single Origin Grade 1 (Green Beans)',
+            'quantity' => 380,
+            'weight' => 22800.00,
+            'volume' => 58.00,
+            'hs_code' => '0901.11',
+        ]);
+
+        ShipmentItem::firstOrCreate([
+            'shipment_id' => $s1->id,
+            'description' => 'Biji Kopi Toraja Peaberry Pilihan Ekspor',
+            'quantity' => 30,
+            'weight' => 1700.00,
+            'volume' => 6.00,
+            'hs_code' => '0901.11',
         ]);
 
         // Tracking events for S1
         TrackingEvent::firstOrCreate([
             'shipment_id' => $s1->id,
             'status' => 'CREATED',
-            'description' => 'Shipment booking created in CargoTrace system.',
+            'description' => 'Booking pengiriman komoditas biji kopi terdaftar di sistem CargoTrace.',
             'location_id' => $locations['IDJKT']->id,
             'location_name' => 'Port of Tanjung Priok, Jakarta',
             'latitude' => -6.1018,
@@ -160,9 +169,9 @@ class DatabaseSeeder extends Seeder
         TrackingEvent::firstOrCreate([
             'shipment_id' => $s1->id,
             'status' => 'PICKED_UP',
-            'description' => 'Container loaded aboard vessel Maersk Mc-Kinney Moller.',
+            'description' => 'Kontainer food-grade dimuat ke kapal kargo Maersk Mc-Kinney Moller di Dermaga Ekspor.',
             'location_id' => $locations['IDJKT']->id,
-            'location_name' => 'Tanjung Priok Container Terminal 1',
+            'location_name' => 'Terminal Petikemas Tanjung Priok 1',
             'latitude' => -6.1018,
             'longitude' => 106.8837,
             'occurred_at' => $s1ExpDep,
@@ -173,8 +182,8 @@ class DatabaseSeeder extends Seeder
         TrackingEvent::firstOrCreate([
             'shipment_id' => $s1->id,
             'status' => 'IN_TRANSIT',
-            'description' => 'Vessel transiting the Strait of Malacca towards Singapore hub.',
-            'location_name' => 'Strait of Malacca Maritime Corridor',
+            'description' => 'Kapal melintasi Selat Malaka menuju pelabuhan hub Singapura.',
+            'location_name' => 'Koridor Maritim Selat Malaka',
             'latitude' => 2.1500,
             'longitude' => 102.1000,
             'occurred_at' => $s1ExpDep->copy()->addDays(2),
@@ -190,16 +199,16 @@ class DatabaseSeeder extends Seeder
             'reported_by' => $operator->id,
             'severity' => 'MEDIUM',
             'status' => 'OPEN',
-            'description' => 'Customs hold at transshipment inspection point. Regulatory verification of dual-use semiconductor documentation.',
+            'description' => 'Pemeriksaan kepabeanan & karantina Uni Eropa (Phytosanitary inspection). Verifikasi sertifikasi bebas pestisida untuk bahan makanan hasil bumi.',
             'reported_at' => Carbon::now()->subHours(6),
         ]);
 
         TrackingEvent::firstOrCreate([
             'shipment_id' => $s1->id,
-            'description' => '[MEDIUM EXCEPTION] CUSTOMS_HOLD: Documentation hold at transshipment hub.',
+            'description' => '[MEDIUM EXCEPTION] CUSTOMS_HOLD: Pemeriksaan karantina pangan dan sertifikat organik di pelabuhan hub.',
             'status' => 'IN_TRANSIT',
             'location_id' => $locations['SGSIN']->id,
-            'location_name' => 'Port of Singapore Customs Berth',
+            'location_name' => 'Dermaga Karantina Port of Singapore',
             'latitude' => 1.2644,
             'longitude' => 103.8400,
             'occurred_at' => Carbon::now()->subHours(6),
@@ -207,7 +216,7 @@ class DatabaseSeeder extends Seeder
             'user_id' => $operator->id,
         ]);
 
-        // Shipment 2: Group A - Delivered perfectly on time (Contributes to 100% on-time metric)
+        // Shipment 2: Group A - Rempah-rempah Hasil Bumi (Delivered On-Time)
         $s2ExpDep = Carbon::now()->subDays(30);
         $s2ExpArr = Carbon::now()->subDays(4);
 
@@ -219,7 +228,7 @@ class DatabaseSeeder extends Seeder
                 'origin_id' => $locations['SGSIN']->id,
                 'destination_id' => $locations['DEHAM']->id,
                 'current_location_id' => $locations['DEHAM']->id,
-                'cargo_type' => 'GENERAL_CARGO',
+                'cargo_type' => 'REMPAH_REMPAH',
                 'weight' => 18200.00,
                 'volume' => 45.00,
                 'expected_departure' => $s2ExpDep,
@@ -229,19 +238,37 @@ class DatabaseSeeder extends Seeder
                 'actual_arrival' => $s2ExpArr,
                 'current_status' => Shipment::STATUS_DELIVERED,
                 'group_scenario' => 'GROUP_A',
-                'notes' => 'Direct port-to-port voyage via Suez Canal delivered on schedule.',
+                'notes' => 'Rempah hasil bumi ekspor: Lada Hitam Lampung Kering & Biji Pala Banda Utuh terkirim tepat waktu ke Pelabuhan Hamburg.',
             ]
         );
         $etaService->evaluateDelay($s2);
+
+        ShipmentItem::firstOrCreate([
+            'shipment_id' => $s2->id,
+            'description' => 'Lada Hitam Lampung Butir Kering Kualitas Ekspor',
+            'quantity' => 300,
+            'weight' => 15000.00,
+            'volume' => 36.00,
+            'hs_code' => '0904.11',
+        ]);
+
+        ShipmentItem::firstOrCreate([
+            'shipment_id' => $s2->id,
+            'description' => 'Biji Pala Banda Utuh (Nutmeg)',
+            'quantity' => 70,
+            'weight' => 3200.00,
+            'volume' => 9.00,
+            'hs_code' => '0908.11',
+        ]);
 
         // ==========================================
         // 6. SHIPMENTS: GROUP B (Asia -> North America | Threshold: 18h | Main Exception: WEATHER_DELAY | KPI: Avg Delay Duration)
         // ==========================================
 
-        // Shipment 3: Group B - Delayed by Severe Typhoon (22h delay > 18h threshold)
+        // Shipment 3: Group B - Hasil Laut & Pangan Beku (Reefer Cold Chain) Terkena Badai Pasifik (Delay 22h > 18h threshold)
         $s3ExpDep = Carbon::now()->subDays(6);
         $s3ExpArr = Carbon::now()->addDays(8);
-        $s3EstArr = Carbon::now()->addDays(8)->addHours(22); // 22 hours delay
+        $s3EstArr = Carbon::now()->addDays(8)->addHours(22); // 22 jam delay (> 18h threshold)
 
         $s3 = Shipment::updateOrCreate(
             ['shipment_number' => 'CT-2026-0003'],
@@ -251,26 +278,44 @@ class DatabaseSeeder extends Seeder
                 'origin_id' => $locations['CNSHA']->id,
                 'destination_id' => $locations['USLAX']->id,
                 'current_location_id' => null,
-                'cargo_type' => 'TEXTILES',
+                'cargo_type' => 'HASIL_LAUT_BEKU',
                 'weight' => 31000.00,
-                'volume' => 88.00,
+                'volume' => 84.00,
                 'expected_departure' => $s3ExpDep,
                 'expected_arrival' => $s3ExpArr,
                 'estimated_arrival' => $s3EstArr,
                 'actual_departure' => $s3ExpDep,
                 'current_status' => Shipment::STATUS_IN_TRANSIT,
                 'group_scenario' => 'GROUP_B',
-                'notes' => 'Trans-Pacific eastbound crossing.',
+                'notes' => 'Bahan makanan hasil laut: Udang Vaname & Tuna Sashimi Beku dalam kontainer reefer suhu -25°C.',
             ]
         );
-        $etaService->evaluateDelay($s3, '22h maritime delay due to North Pacific severe weather system (exceeds Group B 18h threshold)');
+        $etaService->evaluateDelay($s3, '22h delay pelayaran akibat badai siklon Pasifik Utara (melebihi threshold Group B: 18h)');
+
+        ShipmentItem::firstOrCreate([
+            'shipment_id' => $s3->id,
+            'description' => 'Udang Vaname Kupas Beku IQF (Grade Ekspor Premium)',
+            'quantity' => 1200,
+            'weight' => 18000.00,
+            'volume' => 50.00,
+            'hs_code' => '0306.17',
+        ]);
+
+        ShipmentItem::firstOrCreate([
+            'shipment_id' => $s3->id,
+            'description' => 'Tuna Yellowfin Loin Beku Sashimi Grade (-25°C)',
+            'quantity' => 850,
+            'weight' => 13000.00,
+            'volume' => 34.00,
+            'hs_code' => '0303.42',
+        ]);
 
         // Tracking events for S3
         TrackingEvent::firstOrCreate([
             'shipment_id' => $s3->id,
             'status' => 'IN_TRANSIT',
-            'description' => 'Vessel navigating North Pacific great circle route.',
-            'location_name' => 'Mid-Pacific Ocean Waypoint',
+            'description' => 'Kapal kontainer melintasi rute lingkar Pasifik Utara; suhu reefer terpantau stabil pada -25°C.',
+            'location_name' => 'Titik Navigasi Samudra Pasifik Tengah',
             'latitude' => 35.5000,
             'longitude' => 165.0000,
             'occurred_at' => Carbon::now()->subDays(2),
@@ -286,15 +331,15 @@ class DatabaseSeeder extends Seeder
             'reported_by' => $operator->id,
             'severity' => 'HIGH',
             'status' => 'OPEN',
-            'description' => 'Vessel reduced cruising speed to 8 knots to navigate safely around a severe storm cell in the North Pacific.',
+            'description' => 'Peringatan badai siklon Pasifik Utara. Nakhoda mengurangi kecepatan pelayaran ke 8 knot guna menjaga keselamatan muatan rantai dingin bahan makanan.',
             'reported_at' => Carbon::now()->subHours(12),
         ]);
 
         TrackingEvent::firstOrCreate([
             'shipment_id' => $s3->id,
-            'description' => '[HIGH EXCEPTION] WEATHER_DELAY: Reduced speed due to storm gale force 9.',
+            'description' => '[HIGH EXCEPTION] WEATHER_DELAY: Kecepatan diturunkan akibat cuaca ekstrem ombak 7 meter di Samudra Pasifik.',
             'status' => 'IN_TRANSIT',
-            'location_name' => 'North Pacific Storm Corridor',
+            'location_name' => 'Koridor Badai Pasifik Utara',
             'latitude' => 36.2000,
             'longitude' => 172.5000,
             'occurred_at' => Carbon::now()->subHours(12),
@@ -306,7 +351,7 @@ class DatabaseSeeder extends Seeder
         // 7. SHIPMENTS: GROUP C (SE Asia -> Australia | Threshold: 24h | Main Exception: DOCUMENTATION_ISSUE | KPI: Exception Resolution Time)
         // ==========================================
 
-        // Shipment 4: Group C - Documentation Issue, successfully resolved in 5 hours!
+        // Shipment 4: Group C - Buah Tropis Segar Hasil Bumi (Manggis & Buah Naga, resolved in 5h)
         $s4ExpDep = Carbon::now()->subDays(4);
         $s4ExpArr = Carbon::now()->addDays(6);
 
@@ -318,25 +363,43 @@ class DatabaseSeeder extends Seeder
                 'origin_id' => $locations['IDJKT']->id,
                 'destination_id' => $locations['AUBNE']->id,
                 'current_location_id' => null,
-                'cargo_type' => 'PERISHABLES',
+                'cargo_type' => 'BUAH_TROPIS_SEGAR',
                 'weight' => 19500.00,
-                'volume' => 42.00,
+                'volume' => 46.00,
                 'expected_departure' => $s4ExpDep,
                 'expected_arrival' => $s4ExpArr,
                 'estimated_arrival' => $s4ExpArr,
                 'actual_departure' => $s4ExpDep,
                 'current_status' => Shipment::STATUS_IN_TRANSIT,
                 'group_scenario' => 'GROUP_C',
-                'notes' => 'Reefer cargo containing tropical fruit preserves for Australian retail chain.',
+                'notes' => 'Bahan pangan segar hasil bumi: Manggis Pilihan & Buah Naga Segar dalam kontainer CA (Controlled Atmosphere).',
             ]
         );
         $etaService->evaluateDelay($s4);
 
+        ShipmentItem::firstOrCreate([
+            'shipment_id' => $s4->id,
+            'description' => 'Buah Manggis Segar Grade Super Ekspor (Fresh Mangosteen)',
+            'quantity' => 800,
+            'weight' => 12000.00,
+            'volume' => 28.00,
+            'hs_code' => '0804.50',
+        ]);
+
+        ShipmentItem::firstOrCreate([
+            'shipment_id' => $s4->id,
+            'description' => 'Buah Naga Merah Segar Organik (Red Dragonfruit)',
+            'quantity' => 500,
+            'weight' => 7500.00,
+            'volume' => 18.00,
+            'hs_code' => '0810.90',
+        ]);
+
         TrackingEvent::firstOrCreate([
             'shipment_id' => $s4->id,
             'status' => 'IN_TRANSIT',
-            'description' => 'Vessel south of Java heading towards Coral Sea corridor.',
-            'location_name' => 'Timor Sea Transit Route',
+            'description' => 'Kapal melintasi perairan Laut Timor menuju Brisbane; sistem atmosfer terkontrol kontainer aktif optimal.',
+            'location_name' => 'Rute Transit Laut Timor',
             'latitude' => -10.5000,
             'longitude' => 125.2000,
             'occurred_at' => Carbon::now()->subDays(1),
@@ -353,14 +416,14 @@ class DatabaseSeeder extends Seeder
             'resolved_by' => $operator->id,
             'severity' => 'MEDIUM',
             'status' => 'RESOLVED',
-            'description' => 'Australian Biosecurity Phytosanitary export certificate missing digital signature.',
-            'resolution_notes' => 'Revised electronic certificate uploaded and pre-cleared with Australian Department of Agriculture.',
+            'description' => 'Karantina Pertanian Australia (DAFF) meminta verifikasi sertifikasi fumigasi dan bebas lalat buah untuk impor komoditas segar.',
+            'resolution_notes' => 'E-Phytosanitary certificate digital terverifikasi dan lolos pra-pemeriksaan karantina biosecurity Australia.',
             'reported_at' => Carbon::now()->subHours(10),
             'resolved_at' => Carbon::now()->subHours(5), // 5 hours resolution time
         ]);
 
-        // Additional Shipment 5: Booked stage
-        Shipment::updateOrCreate(
+        // Additional Shipment 5: Beras Pandan Wangi & Beras Merah Organik (Booked stage)
+        $s5 = Shipment::updateOrCreate(
             ['shipment_number' => 'CT-2026-0005'],
             [
                 'customer_id' => $customer1->id,
@@ -368,7 +431,7 @@ class DatabaseSeeder extends Seeder
                 'origin_id' => $locations['SGSIN']->id,
                 'destination_id' => $locations['AUSYD']->id,
                 'current_location_id' => $locations['SGSIN']->id,
-                'cargo_type' => 'MACHINERY',
+                'cargo_type' => 'BERAS_ORGANIK',
                 'weight' => 28000.00,
                 'volume' => 54.00,
                 'expected_departure' => Carbon::now()->addDays(2),
@@ -376,16 +439,34 @@ class DatabaseSeeder extends Seeder
                 'estimated_arrival' => Carbon::now()->addDays(16),
                 'current_status' => Shipment::STATUS_BOOKED,
                 'group_scenario' => 'GROUP_C',
-                'notes' => 'Heavy mining equipment export.',
+                'notes' => 'Bahan pokok pangan: Beras Pandan Wangi & Beras Merah Organik kemasan vacuum 5kg untuk jaringan supermarket Sydney.',
             ]
         );
+
+        ShipmentItem::firstOrCreate([
+            'shipment_id' => $s5->id,
+            'description' => 'Beras Pandan Wangi Premium Kemasan Kedap Udara 5kg',
+            'quantity' => 3600,
+            'weight' => 18000.00,
+            'volume' => 34.00,
+            'hs_code' => '1006.30',
+        ]);
+
+        ShipmentItem::firstOrCreate([
+            'shipment_id' => $s5->id,
+            'description' => 'Beras Merah & Beras Hitam Organik Nutrisi Tinggi',
+            'quantity' => 2000,
+            'weight' => 10000.00,
+            'volume' => 20.00,
+            'hs_code' => '1006.40',
+        ]);
 
         // 8. Notifications
         Notification::firstOrCreate([
             'user_id' => $customer1->id,
             'shipment_id' => $s1->id,
-            'title' => 'Shipment Incident Alert: CT-2026-0001',
-            'message' => 'Customs hold has been registered on your shipment in Singapore. Operations team is processing clearance.',
+            'title' => 'Inspeksi Karantina Pangan: CT-2026-0001',
+            'message' => 'Pemeriksaan kepabeanan karantina ekspor Uni Eropa sedang berlangsung untuk muatan biji kopi di Singapura.',
             'type' => 'EXCEPTION_OPENED',
             'is_read' => false,
         ]);
@@ -393,8 +474,8 @@ class DatabaseSeeder extends Seeder
         Notification::firstOrCreate([
             'user_id' => $customer2->id,
             'shipment_id' => $s4->id,
-            'title' => 'Incident Resolved: CT-2026-0004',
-            'message' => 'The documentation issue has been successfully resolved. Voyage proceeding on schedule.',
+            'title' => 'Karantina Selesai: CT-2026-0004',
+            'message' => 'Dokumen biosecurity buah tropis telah disetujui karantina Australia. Pengiriman berlanjut sesuai jadwal.',
             'type' => 'EXCEPTION_RESOLVED',
             'is_read' => true,
             'read_at' => Carbon::now()->subHours(4),
@@ -408,7 +489,7 @@ class DatabaseSeeder extends Seeder
             'user_id' => $admin->id,
             'entity_id' => 1,
             'old_values' => null,
-            'new_values' => ['status' => 'CargoTrace Initialized for UAS Grading'],
+            'new_values' => ['status' => 'CargoTrace Agro-Logistics Initialized for UAS Grading'],
             'ip_address' => '127.0.0.1',
             'user_agent' => 'UAS-Seeder/1.0',
         ]);
