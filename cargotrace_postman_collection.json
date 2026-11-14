@@ -1,0 +1,365 @@
+{
+	"info": {
+		"_postman_id": "cargotrace-uas-collection-2026",
+		"name": "CargoTrace REST API - UAS Web Programming 2",
+		"description": "Complete Postman API test collection for CargoTrace Shipment Visibility System.\nIncludes authentication, lifecycle transitions, tracking, exceptions, carriers, locations, and weather integration.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8000/api",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "1. Authentication",
+			"item": [
+				{
+					"name": "Login (Admin)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if(jsonData.data && jsonData.data.token) {",
+									"    pm.collectionVariables.set('token', jsonData.data.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"admin@cargotrace.com\",\n    \"password\": \"password123\"\n}"
+						},
+						"url": "{{baseUrl}}/login"
+					}
+				},
+				{
+					"name": "Login (Operator)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if(jsonData.data && jsonData.data.token) {",
+									"    pm.collectionVariables.set('token', jsonData.data.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"operator@cargotrace.com\",\n    \"password\": \"password123\"\n}"
+						},
+						"url": "{{baseUrl}}/login"
+					}
+				},
+				{
+					"name": "Login (Customer)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"customer@cargotrace.com\",\n    \"password\": \"password123\"\n}"
+						},
+						"url": "{{baseUrl}}/login"
+					}
+				},
+				{
+					"name": "Register User",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Alice Forwarding\",\n    \"email\": \"alice@forwarding.com\",\n    \"password\": \"password123\",\n    \"password_confirmation\": \"password123\",\n    \"role\": \"customer\",\n    \"company_name\": \"Alice Forwarding LLC\"\n}"
+						},
+						"url": "{{baseUrl}}/register"
+					}
+				},
+				{
+					"name": "Get Authenticated User",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{token}}" }
+						],
+						"url": "{{baseUrl}}/user"
+					}
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{token}}" }
+						],
+						"url": "{{baseUrl}}/logout"
+					}
+				}
+			]
+		},
+		{
+			"name": "2. Shipments",
+			"item": [
+				{
+					"name": "List Shipments (Paginated & Filtered)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{token}}" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/shipments?group_scenario=GROUP_A&per_page=10",
+							"host": ["{{baseUrl}}"],
+							"path": ["shipments"],
+							"query": [
+								{ "key": "group_scenario", "value": "GROUP_A" },
+								{ "key": "per_page", "value": "10" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Shipment Details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{token}}" }
+						],
+						"url": "{{baseUrl}}/shipments/1"
+					}
+				},
+				{
+					"name": "Create Shipment (Operator/Admin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{token}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"customer_id\": 3,\n    \"carrier_id\": 1,\n    \"origin_id\": 1,\n    \"destination_id\": 3,\n    \"cargo_type\": \"ELECTRONICS\",\n    \"weight\": 15000.50,\n    \"volume\": 40.00,\n    \"expected_departure\": \"2026-12-01 10:00:00\",\n    \"expected_arrival\": \"2026-12-15 18:00:00\",\n    \"estimated_arrival\": \"2026-12-15 18:00:00\",\n    \"group_scenario\": \"GROUP_A\",\n    \"notes\": \"Test shipment from Postman\",\n    \"items\": [\n        {\n            \"description\": \"Industrial Server Racks\",\n            \"quantity\": 20,\n            \"weight\": 8000,\n            \"volume\": 20,\n            \"hs_code\": \"8471.50\"\n        }\n    ]\n}"
+						},
+						"url": "{{baseUrl}}/shipments"
+					}
+				},
+				{
+					"name": "Advance Status Lifecycle (Valid Transition)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{token}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": \"BOOKED\",\n    \"description\": \"Vessel space reserved and verified.\"\n}"
+						},
+						"url": "{{baseUrl}}/shipments/5/transition"
+					}
+				},
+				{
+					"name": "Invalid Transition (Demonstrates 422 Protection)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{token}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": \"DELIVERED\",\n    \"description\": \"Skipping straight to DELIVERED\"\n}"
+						},
+						"url": "{{baseUrl}}/shipments/5/transition"
+					}
+				}
+			]
+		},
+		{
+			"name": "3. Tracking & Waypoints",
+			"item": [
+				{
+					"name": "Get Shipment Tracking Timeline",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{token}}" }
+						],
+						"url": "{{baseUrl}}/shipments/1/tracking"
+					}
+				},
+				{
+					"name": "Add Tracking Waypoint",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{token}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"event_type\": \"CHECKPOINT\",\n    \"status\": \"IN_TRANSIT\",\n    \"location_name\": \"Suez Canal Northbound Approach\",\n    \"latitude\": 27.8000,\n    \"longitude\": 34.2000,\n    \"description\": \"Vessel joined convoy at Port Suez.\"\n}"
+						},
+						"url": "{{baseUrl}}/shipments/1/tracking"
+					}
+				}
+			]
+		},
+		{
+			"name": "4. Exceptions Management",
+			"item": [
+				{
+					"name": "Get Shipment Exceptions",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{token}}" }
+						],
+						"url": "{{baseUrl}}/shipments/1/exceptions"
+					}
+				},
+				{
+					"name": "Report New Exception",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{token}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"exception_type\": \"CUSTOMS_HOLD\",\n    \"severity\": \"MEDIUM\",\n    \"delay_impact_hours\": 12,\n    \"description\": \"Inspection required by local health and customs authorities.\"\n}"
+						},
+						"url": "{{baseUrl}}/shipments/1/exceptions"
+					}
+				},
+				{
+					"name": "Resolve Exception",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{token}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": \"RESOLVED\",\n    \"resolution_notes\": \"All clearance documents signed and stamped.\"\n}"
+						},
+						"url": "{{baseUrl}}/exceptions/1"
+					}
+				}
+			]
+		},
+		{
+			"name": "5. Master Data (Carriers & Locations)",
+			"item": [
+				{
+					"name": "List Carriers",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{token}}" }
+						],
+						"url": "{{baseUrl}}/carriers"
+					}
+				},
+				{
+					"name": "List Ports & Locations",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{token}}" }
+						],
+						"url": "{{baseUrl}}/locations"
+					}
+				}
+			]
+		},
+		{
+			"name": "6. Analytics & External APIs",
+			"item": [
+				{
+					"name": "Get Operational KPIs",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{token}}" }
+						],
+						"url": "{{baseUrl}}/kpi?scenario=GROUP_A"
+					}
+				},
+				{
+					"name": "Get Weather for Coordinates (External API)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{token}}" }
+						],
+						"url": "{{baseUrl}}/weather?latitude=1.2644&longitude=103.8400"
+					}
+				},
+				{
+					"name": "Geocode Port Name (External API)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{token}}" }
+						],
+						"url": "{{baseUrl}}/geocode?query=Port+of+Rotterdam"
+					}
+				}
+			]
+		}
+	]
+}
