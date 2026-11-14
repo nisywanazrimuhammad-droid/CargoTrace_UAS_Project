@@ -194,7 +194,9 @@
                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200">
                         <i class="fa-solid fa-earth-americas mr-1"></i> Global GIS Intelligence
                     </span>
-                    <span class="text-xs text-slate-400">Pemantauan Pelayaran &amp; Eksplorasi Wilayah Maritim</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-900 text-emerald-400 border border-slate-700">
+                        <i class="fa-solid fa-ship text-amber-400 mr-1"></i> {{ count($fleetShipments) }} Kapal Aktif &bull; {{ count($allLocations) }} Hub Dunia
+                    </span>
                 </div>
                 <h2 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
                     <i class="fa-solid fa-map-location-dot text-blue-600"></i> Global Maritime Fleet &amp; Regional Hub Explorer
@@ -228,49 +230,50 @@
 
                 <button type="button" onclick="fitAllFleet()" 
                     class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-globe"></i> Semua Armada
+                    <i class="fa-solid fa-globe"></i> Reset Tampilan
                 </button>
             </div>
         </div>
 
-        <!-- Map Canvas with Floating HUD -->
+        <!-- Map Canvas (Clean & Unobstructed, No Floating Card Covering Map) -->
         <div class="relative w-full rounded-2xl border border-slate-200/90 overflow-hidden shadow-inner group">
             <div id="globalFleetMap" class="w-full h-[480px] sm:h-[540px] z-10 map-dark-mode"></div>
 
-            <!-- Floating Fleet HUD Badge -->
-            <div class="absolute top-4 left-4 z-20 bg-slate-900/85 backdrop-blur-md border border-slate-700/80 rounded-2xl p-3.5 text-white shadow-xl max-w-xs pointer-events-auto">
-                <div class="flex items-center justify-between gap-2 mb-2">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Global Fleet Monitor
-                    </span>
-                    <span class="text-[10px] px-2 py-0.5 rounded font-mono font-bold bg-blue-500/20 text-blue-300 border border-blue-400/30">
-                        {{ $selectedScenario }}
-                    </span>
-                </div>
-                <div class="grid grid-cols-2 gap-2 text-xs">
-                    <div class="bg-slate-800/80 p-2 rounded-xl">
-                        <span class="text-[9px] uppercase text-slate-400 block">Total Pelayaran</span>
-                        <span class="text-base font-black text-white">{{ count($fleetShipments) }} Kapal Aktif</span>
-                    </div>
-                    <div class="bg-slate-800/80 p-2 rounded-xl">
-                        <span class="text-[9px] uppercase text-slate-400 block">Pelabuhan Global</span>
-                        <span class="text-base font-black text-amber-400">{{ count($allLocations) }} Hub Dunia</span>
-                    </div>
-                </div>
-                <div class="mt-2 text-[10px] text-slate-300 flex items-center gap-1">
-                    <i class="fa-solid fa-circle-info text-blue-400"></i> Klik ikon pelabuhan atau kapal untuk eksplorasi.
-                </div>
+            <!-- Touchpad-Friendly Zoom & Navigation Floating Bar -->
+            <div class="absolute top-4 right-4 z-20 bg-slate-900/90 backdrop-blur-md border border-slate-700/80 rounded-2xl p-1.5 flex items-center gap-1 text-white shadow-xl pointer-events-auto">
+                <button type="button" onclick="zoomInMap()" title="Perbesar (Zoom In)" 
+                    class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold transition text-sm flex items-center justify-center">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+                <button type="button" onclick="zoomOutMap()" title="Perkecil (Zoom Out)" 
+                    class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold transition text-sm flex items-center justify-center">
+                    <i class="fa-solid fa-minus"></i>
+                </button>
+                <div class="w-px h-5 bg-slate-700 mx-0.5"></div>
+                <button type="button" onclick="fitAllFleet()" title="Reset Tampilan Peta" 
+                    class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 hover:text-white transition flex items-center gap-1">
+                    <i class="fa-solid fa-expand text-[11px]"></i> <span class="hidden sm:inline">Reset</span>
+                </button>
+                <button type="button" onclick="toggleTouchpadZoom()" id="dbBtnScrollZoom" title="Kunci / Buka Zoom Scroll Touchpad" 
+                    class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-lock text-slate-400"></i> <span class="hidden sm:inline">Scroll: Halaman</span>
+                </button>
             </div>
 
-            <!-- Floating Controls -->
-            <div class="absolute bottom-4 right-4 z-20 bg-slate-900/85 backdrop-blur-md border border-slate-700/80 rounded-xl p-1.5 flex items-center gap-1 text-white shadow-xl pointer-events-auto">
-                <button type="button" onclick="focusOnLiverpool()" title="Fokus Liverpool UK" 
-                    class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 hover:text-amber-300 transition text-xs font-semibold flex items-center gap-1">
-                    <i class="fa-solid fa-anchor"></i> <span class="hidden sm:inline">Liverpool</span>
+            <!-- Bottom Left Quick Focus Bar -->
+            <div class="absolute bottom-4 left-4 z-20 bg-slate-900/90 backdrop-blur-md border border-slate-700/80 rounded-2xl p-2 text-white shadow-xl pointer-events-auto flex items-center gap-2">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider hidden sm:inline">Navigasi Cepat:</span>
+                <button type="button" onclick="focusOnLiverpool()" 
+                    class="px-2.5 py-1 rounded-lg bg-indigo-950 hover:bg-indigo-900 text-amber-300 border border-amber-400/40 text-xs font-bold transition flex items-center gap-1">
+                    <i class="fa-solid fa-anchor text-[10px]"></i> Liverpool (UK)
                 </button>
-                <button type="button" onclick="fitAllFleet()" title="Tampilkan Semua" 
-                    class="p-2 rounded-lg bg-slate-800 hover:text-white transition text-xs">
-                    <i class="fa-solid fa-maximize"></i>
+                <button type="button" onclick="focusOnPort('IDJKT')" 
+                    class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-medium transition">
+                    Jakarta
+                </button>
+                <button type="button" onclick="focusOnPort('NLRTM')" 
+                    class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-blue-300 text-xs font-medium transition">
+                    Rotterdam
                 </button>
             </div>
         </div>
@@ -278,6 +281,24 @@
         <!-- Legend -->
         <div class="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 px-1">
             <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <span class="inline-flex items-center gap-1.5 font-medium">
+                    <span class="w-3 h-3 rounded-full bg-emerald-500 border border-white shadow-sm"></span> Pelabuhan Asal
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-medium">
+                    <span class="w-3.5 h-3.5 rounded-full bg-indigo-900 border-2 border-amber-300 shadow-sm"></span> Port of Liverpool (UK Hub)
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-medium">
+                    <span class="w-3 h-3 rounded-full bg-blue-600 border border-white shadow-sm"></span> Pelabuhan Tujuan Dunia
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-medium">
+                    <span class="w-3 h-3 rounded-full bg-amber-400 border border-white shadow-sm animate-pulse"></span> Kapal Kargo Dalam Pelayaran
+                </span>
+            </div>
+            <div class="text-[11px] text-slate-400">
+                Leaflet GIS Maritime &bull; CargoTrace Engine
+            </div>
+        </div>
+    </div>
                 <span class="inline-flex items-center gap-1.5 font-medium">
                     <span class="w-3 h-3 rounded-full bg-emerald-500 border border-white shadow-sm"></span> Pelabuhan Asal
                 </span>
@@ -679,7 +700,9 @@
     let globalFleetMap = null;
     let dbCurrentTileLayer = null;
     let liverpoolMarkerRef = null;
+    let portMarkersMap = {};
     let fleetBounds = null;
+    let isTouchpadZoomActive = false;
 
     const dbOsmUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
     const dbSatUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
@@ -694,50 +717,100 @@
             b.className = 'px-2.5 py-1 rounded-lg font-medium transition text-slate-600 hover:text-slate-900';
         });
 
+        const tileOptions = {
+            maxZoom: 18,
+            minZoom: 2.2,
+            noWrap: true,
+            bounds: [[-85, -180], [85, 180]]
+        };
+
         if (mode === 'dark') {
             btnDark.className = 'px-2.5 py-1 rounded-lg font-medium transition text-white bg-slate-800 shadow-sm';
             mapContainer.className = 'w-full h-[480px] sm:h-[540px] z-10 map-dark-mode';
             if (dbCurrentTileLayer) globalFleetMap.removeLayer(dbCurrentTileLayer);
-            dbCurrentTileLayer = L.tileLayer(dbOsmUrl, { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(globalFleetMap);
+            dbCurrentTileLayer = L.tileLayer(dbOsmUrl, Object.assign(tileOptions, { attribution: '&copy; OpenStreetMap' })).addTo(globalFleetMap);
         } else if (mode === 'satellite') {
             btnSat.className = 'px-2.5 py-1 rounded-lg font-medium transition text-white bg-slate-800 shadow-sm';
             mapContainer.className = 'w-full h-[480px] sm:h-[540px] z-10';
             if (dbCurrentTileLayer) globalFleetMap.removeLayer(dbCurrentTileLayer);
-            dbCurrentTileLayer = L.tileLayer(dbSatUrl, { maxZoom: 18, attribution: 'Tiles &copy; Esri' }).addTo(globalFleetMap);
+            dbCurrentTileLayer = L.tileLayer(dbSatUrl, Object.assign(tileOptions, { attribution: 'Tiles &copy; Esri' })).addTo(globalFleetMap);
         } else {
             btnStreet.className = 'px-2.5 py-1 rounded-lg font-medium transition text-white bg-slate-800 shadow-sm';
             mapContainer.className = 'w-full h-[480px] sm:h-[540px] z-10';
             if (dbCurrentTileLayer) globalFleetMap.removeLayer(dbCurrentTileLayer);
-            dbCurrentTileLayer = L.tileLayer(dbOsmUrl, { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(globalFleetMap);
+            dbCurrentTileLayer = L.tileLayer(dbOsmUrl, Object.assign(tileOptions, { attribution: '&copy; OpenStreetMap' })).addTo(globalFleetMap);
         }
+    }
+
+    function toggleTouchpadZoom() {
+        isTouchpadZoomActive = !isTouchpadZoomActive;
+        const btn = document.getElementById('dbBtnScrollZoom');
+        if (isTouchpadZoomActive) {
+            globalFleetMap.scrollWheelZoom.enable();
+            btn.innerHTML = '<i class="fa-solid fa-unlock text-emerald-400"></i> <span class="hidden sm:inline">Zoom Touchpad: Aktif</span>';
+            btn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-900/80 text-emerald-300 border border-emerald-500/50 shadow transition flex items-center gap-1.5';
+        } else {
+            globalFleetMap.scrollWheelZoom.disable();
+            btn.innerHTML = '<i class="fa-solid fa-lock text-slate-400"></i> <span class="hidden sm:inline">Scroll: Halaman</span>';
+            btn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition flex items-center gap-1.5';
+        }
+    }
+
+    function zoomInMap() {
+        if (globalFleetMap) globalFleetMap.zoomIn();
+    }
+
+    function zoomOutMap() {
+        if (globalFleetMap) globalFleetMap.zoomOut();
     }
 
     function focusOnLiverpool() {
         if (globalFleetMap) {
-            globalFleetMap.flyTo([53.465, -3.018], 8, { duration: 1.5 });
+            globalFleetMap.flyTo([53.465, -3.018], 7, { duration: 1.5 });
             if (liverpoolMarkerRef) {
                 liverpoolMarkerRef.openPopup();
             }
         }
     }
 
+    function focusOnPort(code) {
+        if (globalFleetMap && portMarkersMap[code]) {
+            const marker = portMarkersMap[code];
+            globalFleetMap.flyTo(marker.getLatLng(), 7, { duration: 1.5 });
+            marker.openPopup();
+        }
+    }
+
     function fitAllFleet() {
         if (globalFleetMap && fleetBounds) {
-            globalFleetMap.fitBounds(fleetBounds, { padding: [40, 40] });
+            globalFleetMap.fitBounds(fleetBounds, { padding: [40, 40], maxZoom: 5 });
         } else if (globalFleetMap) {
-            globalFleetMap.setView([20, 15], 2);
+            globalFleetMap.setView([25, 20], 2.4);
         }
     }
 
     document.addEventListener('DOMContentLoaded', function () {
-        // Initialize Global Map
+        // Initialize Global Map (Touchpad-friendly: no scroll capture, smooth gestures, no repeated world)
         globalFleetMap = L.map('globalFleetMap', {
-            zoomControl: true,
-            scrollWheelZoom: true
-        }).setView([20, 15], 2);
+            zoomControl: false, // We use prominent custom buttons
+            scrollWheelZoom: false, // Prevents touchpad scroll hijacking! Touchpad scrolls page smoothly!
+            doubleClickZoom: true,
+            touchZoom: true, // Native pinch-to-zoom on touchpads
+            dragging: true,
+            inertia: true,
+            inertiaDeceleration: 3000,
+            minZoom: 2.2,
+            maxZoom: 18,
+            worldCopyJump: false,
+            maxBounds: [[-85, -180], [85, 180]],
+            maxBoundsViscosity: 1.0
+        }).setView([25, 20], 2.4);
 
         dbCurrentTileLayer = L.tileLayer(dbOsmUrl, {
             maxZoom: 18,
+            minZoom: 2.2,
+            noWrap: true, // Stops repeating world multiple times horizontally
+            bounds: [[-85, -180], [85, 180]],
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         }).addTo(globalFleetMap);
 
@@ -785,6 +858,7 @@
             if (isLiverpool) {
                 liverpoolMarkerRef = marker;
             }
+            portMarkersMap[loc.code] = marker;
 
             allLatLngs.push([loc.latitude, loc.longitude]);
         });

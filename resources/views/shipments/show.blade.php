@@ -148,47 +148,35 @@
                 </div>
             </div>
 
-            <!-- Map Container with Floating HUD -->
+            <!-- Map Container with Clean Floating Controls -->
             <div class="relative w-full rounded-2xl border border-slate-200/90 overflow-hidden shadow-inner group">
                 <div id="shipmentMap" class="w-full h-[460px] sm:h-[500px] z-10 map-dark-mode"></div>
 
-                <!-- Floating Operational HUD Card -->
-                <div class="absolute top-3 left-3 z-20 bg-slate-900/85 backdrop-blur-md border border-slate-700/80 rounded-xl p-3 text-white shadow-xl max-w-[280px] pointer-events-auto">
-                    <div class="flex items-center justify-between gap-2 mb-1">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Live Voyage AIS
-                        </span>
-                        <span class="text-[10px] font-mono text-slate-400">{{ $shipment->carrier->name }}</span>
-                    </div>
-                    <div class="text-xs font-bold text-white flex items-center gap-1.5 truncate">
-                        <span>{{ $shipment->origin->city }}</span>
-                        <i class="fa-solid fa-arrow-right text-[10px] text-amber-400"></i>
-                        <span class="text-amber-300 font-extrabold">{{ $shipment->destination->city }}</span>
-                    </div>
-                    <div class="mt-2 pt-2 border-t border-slate-800 text-[11px] grid grid-cols-2 gap-2 text-slate-300">
-                        <div>
-                            <span class="text-[9px] uppercase text-slate-500 block">Status Kapal</span>
-                            <span class="font-bold text-emerald-300">{{ $shipment->current_status }}</span>
-                        </div>
-                        <div>
-                            <span class="text-[9px] uppercase text-slate-500 block">Komoditas</span>
-                            <span class="font-bold text-amber-300 truncate block">{{ str_replace('_', ' ', $shipment->cargo_type) }}</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Quick GIS Actions Floating Bar -->
-                <div class="absolute bottom-3 right-3 z-20 bg-slate-900/85 backdrop-blur-md border border-slate-700/80 rounded-xl p-1.5 flex items-center gap-1 text-white shadow-xl pointer-events-auto">
-                    <button type="button" onclick="focusOnShip()" title="Pusatkan ke Kapal" 
-                        class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 hover:text-amber-300 transition text-xs font-semibold flex items-center gap-1">
-                        <i class="fa-solid fa-crosshairs"></i> <span class="hidden sm:inline">Posisi Kapal</span>
+                <!-- Touchpad-Friendly Zoom & Navigation Floating Bar -->
+                <div class="absolute top-3 right-3 z-20 bg-slate-900/90 backdrop-blur-md border border-slate-700/80 rounded-2xl p-1.5 flex items-center gap-1 text-white shadow-xl pointer-events-auto">
+                    <button type="button" onclick="zoomInShipmentMap()" title="Perbesar (Zoom In)" 
+                        class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold transition text-sm flex items-center justify-center">
+                        <i class="fa-solid fa-plus"></i>
                     </button>
+                    <button type="button" onclick="zoomOutShipmentMap()" title="Perkecil (Zoom Out)" 
+                        class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold transition text-sm flex items-center justify-center">
+                        <i class="fa-solid fa-minus"></i>
+                    </button>
+                    <div class="w-px h-5 bg-slate-700 mx-0.5"></div>
                     <button type="button" onclick="fitVoyageRoute()" title="Lihat Seluruh Rute" 
-                        class="p-2 rounded-lg bg-slate-800 hover:text-white transition text-xs">
-                        <i class="fa-solid fa-route"></i>
+                        class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 hover:text-white transition flex items-center gap-1">
+                        <i class="fa-solid fa-route text-[11px]"></i> <span class="hidden sm:inline">Rute Penuh</span>
+                    </button>
+                    <button type="button" onclick="focusOnShip()" title="Pusatkan ke Kapal" 
+                        class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 hover:text-amber-300 text-xs font-semibold transition flex items-center gap-1">
+                        <i class="fa-solid fa-crosshairs text-[11px]"></i> <span class="hidden sm:inline">Kapal</span>
+                    </button>
+                    <button type="button" onclick="toggleShipmentTouchpadZoom()" id="shipBtnScrollZoom" title="Kunci / Buka Zoom Scroll Touchpad" 
+                        class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-lock text-slate-400"></i> <span class="hidden sm:inline">Scroll: Halaman</span>
                     </button>
                     <button type="button" onclick="toggleMapFullscreen()" title="Fullscreen" 
-                        class="p-2 rounded-lg bg-slate-800 hover:text-white transition text-xs">
+                        class="p-2 rounded-xl bg-slate-800 hover:text-white transition text-xs">
                         <i class="fa-solid fa-expand"></i>
                     </button>
                 </div>
@@ -815,6 +803,7 @@
     let currentTileLayer = null;
     let vesselMarker = null;
     let fullVoyageBounds = null;
+    let isShipmentTouchpadZoomActive = false;
 
     const osmUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
     const satUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
@@ -829,22 +818,51 @@
             b.className = 'px-2.5 py-1 rounded-lg font-medium transition text-slate-600 hover:text-slate-900';
         });
 
+        const tileOptions = {
+            maxZoom: 18,
+            minZoom: 2.2,
+            noWrap: true,
+            bounds: [[-85, -180], [85, 180]]
+        };
+
         if (mode === 'dark') {
             btnDark.className = 'px-2.5 py-1 rounded-lg font-medium transition text-white bg-slate-800 shadow-sm';
             mapContainer.className = 'w-full h-[460px] sm:h-[500px] z-10 map-dark-mode';
             if (currentTileLayer) shipmentMap.removeLayer(currentTileLayer);
-            currentTileLayer = L.tileLayer(osmUrl, { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(shipmentMap);
+            currentTileLayer = L.tileLayer(osmUrl, Object.assign(tileOptions, { attribution: '&copy; OpenStreetMap' })).addTo(shipmentMap);
         } else if (mode === 'satellite') {
             btnSat.className = 'px-2.5 py-1 rounded-lg font-medium transition text-white bg-slate-800 shadow-sm';
             mapContainer.className = 'w-full h-[460px] sm:h-[500px] z-10';
             if (currentTileLayer) shipmentMap.removeLayer(currentTileLayer);
-            currentTileLayer = L.tileLayer(satUrl, { maxZoom: 18, attribution: 'Tiles &copy; Esri &mdash; Source: Esri' }).addTo(shipmentMap);
+            currentTileLayer = L.tileLayer(satUrl, Object.assign(tileOptions, { attribution: 'Tiles &copy; Esri' })).addTo(shipmentMap);
         } else {
             btnStreet.className = 'px-2.5 py-1 rounded-lg font-medium transition text-white bg-slate-800 shadow-sm';
             mapContainer.className = 'w-full h-[460px] sm:h-[500px] z-10';
             if (currentTileLayer) shipmentMap.removeLayer(currentTileLayer);
-            currentTileLayer = L.tileLayer(osmUrl, { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(shipmentMap);
+            currentTileLayer = L.tileLayer(osmUrl, Object.assign(tileOptions, { attribution: '&copy; OpenStreetMap' })).addTo(shipmentMap);
         }
+    }
+
+    function toggleShipmentTouchpadZoom() {
+        isShipmentTouchpadZoomActive = !isShipmentTouchpadZoomActive;
+        const btn = document.getElementById('shipBtnScrollZoom');
+        if (isShipmentTouchpadZoomActive) {
+            shipmentMap.scrollWheelZoom.enable();
+            btn.innerHTML = '<i class="fa-solid fa-unlock text-emerald-400"></i> <span class="hidden sm:inline">Zoom Touchpad: Aktif</span>';
+            btn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-900/80 text-emerald-300 border border-emerald-500/50 shadow transition flex items-center gap-1.5';
+        } else {
+            shipmentMap.scrollWheelZoom.disable();
+            btn.innerHTML = '<i class="fa-solid fa-lock text-slate-400"></i> <span class="hidden sm:inline">Scroll: Halaman</span>';
+            btn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition flex items-center gap-1.5';
+        }
+    }
+
+    function zoomInShipmentMap() {
+        if (shipmentMap) shipmentMap.zoomIn();
+    }
+
+    function zoomOutShipmentMap() {
+        if (shipmentMap) shipmentMap.zoomOut();
     }
 
     function focusOnShip() {
@@ -891,13 +909,26 @@
         };
 
         shipmentMap = L.map('shipmentMap', {
-            zoomControl: true,
-            scrollWheelZoom: true
+            zoomControl: false, // We use prominent custom buttons
+            scrollWheelZoom: false, // Touchpad scroll will smoothly scroll page, not hijack map!
+            doubleClickZoom: true,
+            touchZoom: true,
+            dragging: true,
+            inertia: true,
+            inertiaDeceleration: 3000,
+            minZoom: 2.2,
+            maxZoom: 18,
+            worldCopyJump: false,
+            maxBounds: [[-85, -180], [85, 180]],
+            maxBoundsViscosity: 1.0
         }).setView([origin.lat, origin.lng], 4);
 
         // Default: Dark Mode Tile
         currentTileLayer = L.tileLayer(osmUrl, {
             maxZoom: 18,
+            minZoom: 2.2,
+            noWrap: true, // Prevents repeating world tiles horizontally
+            bounds: [[-85, -180], [85, 180]],
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         }).addTo(shipmentMap);
 
