@@ -89,6 +89,8 @@ class DatabaseSeeder extends Seeder
         // 4. Seaports & Air Hub Locations
         $locationsData = [
             ['code' => 'IDJKT', 'name' => 'Port of Tanjung Priok', 'city' => 'Jakarta', 'country' => 'Indonesia', 'country_code' => 'ID', 'type' => 'PORT', 'latitude' => -6.1018000, 'longitude' => 106.8837000],
+            ['code' => 'IDBLW', 'name' => 'Pelabuhan Belawan', 'city' => 'Medan', 'country' => 'Indonesia', 'country_code' => 'ID', 'type' => 'PORT', 'latitude' => 3.7833000, 'longitude' => 98.6833000],
+            ['code' => 'IDKRG', 'name' => 'Pelabuhan Krueng Geukueh', 'city' => 'Aceh Utara / Lhokseumawe', 'country' => 'Indonesia', 'country_code' => 'ID', 'type' => 'PORT', 'latitude' => 5.2442000, 'longitude' => 97.0225000],
             ['code' => 'SGSIN', 'name' => 'Port of Singapore', 'city' => 'Singapore', 'country' => 'Singapore', 'country_code' => 'SG', 'type' => 'PORT', 'latitude' => 1.2644000, 'longitude' => 103.8400000],
             ['code' => 'NLRTM', 'name' => 'Port of Rotterdam', 'city' => 'Rotterdam', 'country' => 'Netherlands', 'country_code' => 'NL', 'type' => 'PORT', 'latitude' => 51.9054000, 'longitude' => 4.4666000],
             ['code' => 'DEHAM', 'name' => 'Port of Hamburg', 'city' => 'Hamburg', 'country' => 'Germany', 'country_code' => 'DE', 'type' => 'PORT', 'latitude' => 53.5320000, 'longitude' => 9.9800000],
@@ -474,7 +476,7 @@ class DatabaseSeeder extends Seeder
             [
                 'customer_id' => $customer1->id,
                 'carrier_id' => $carriers['MSK']->id,
-                'origin_id' => $locations['IDJKT']->id,
+                'origin_id' => $locations['IDBLW']->id,
                 'destination_id' => $locations['GBLIV']->id,
                 'current_location_id' => null,
                 'cargo_type' => 'KOPI_DAN_KAKAO_ORGANIK',
@@ -486,7 +488,7 @@ class DatabaseSeeder extends Seeder
                 'actual_departure' => $s6ExpDep,
                 'current_status' => Shipment::STATUS_IN_TRANSIT,
                 'group_scenario' => 'GROUP_A',
-                'notes' => 'Komoditas pangan hasil bumi ekspor: Kopi Mandheling & Kakao Organik Bali tujuan Royal Seaforth Container Terminal, Port of Liverpool (UK).',
+                'notes' => 'Komoditas pangan hasil bumi ekspor: Kopi Mandheling & Kakao Deli Serdang dari Pelabuhan Belawan (Medan) tujuan Royal Seaforth Container Terminal, Port of Liverpool (UK).',
             ]
         );
         $etaService->evaluateDelay($s6);
@@ -502,18 +504,19 @@ class DatabaseSeeder extends Seeder
 
         ShipmentItem::firstOrCreate([
             'shipment_id' => $s6->id,
-            'description' => 'Biji Kakao Fermentasi Organik Single Origin Bali',
+            'description' => 'Biji Kakao Fermentasi Organik Single Origin Deli Serdang',
             'quantity' => 100,
             'weight' => 6000.00,
             'volume' => 16.00,
             'hs_code' => '1801.00',
         ]);
 
-        // Maritime Waypoints leading to Liverpool
+        // Maritime Waypoints leading from Belawan (Medan) to Liverpool (UK)
         $waypointsS6 = [
-            ['status' => 'CREATED', 'desc' => 'Booking kargo ekspor biji kopi & kakao terdaftar tujuan Port of Liverpool (UK).', 'loc' => 'Tanjung Priok, Jakarta', 'lat' => -6.1018, 'lng' => 106.8837, 'days' => 18],
-            ['status' => 'PICKED_UP', 'desc' => 'Kontainer food-grade kedap udara dimuat ke kapal Maersk Mc-Kinney Moller di Dermaga Ekspor JICT.', 'loc' => 'Terminal Petikemas Tanjung Priok 1', 'lat' => -6.1018, 'lng' => 106.8837, 'days' => 16],
-            ['status' => 'IN_TRANSIT', 'desc' => 'Bongkar muat dan clearance transshipment pelayaran di Selat Singapura.', 'loc' => 'Port of Singapore Maritime Hub', 'lat' => 1.2644, 'lng' => 103.8400, 'days' => 14],
+            ['status' => 'CREATED', 'desc' => 'Booking kargo ekspor biji kopi Mandheling & kakao terdaftar di Belawan International Container Terminal (BICT) tujuan Port of Liverpool (UK).', 'loc' => 'Pelabuhan Belawan, Medan (BICT)', 'lat' => 3.7833, 'lng' => 98.6833, 'days' => 18],
+            ['status' => 'PICKED_UP', 'desc' => 'Kontainer food-grade kedap udara dimuat ke kapal Maersk Mc-Kinney Moller di Dermaga Petikemas BICT Belawan.', 'loc' => 'Terminal Petikemas Belawan 1', 'lat' => 3.7833, 'lng' => 98.6833, 'days' => 16],
+            ['status' => 'IN_TRANSIT', 'desc' => 'Pelayaran menyusuri koridor maritim Selat Malaka menuju hub transshipment Selat Singapura.', 'loc' => 'Selat Malaka (Sumatra Maritime Corridor)', 'lat' => 2.5000, 'lng' => 101.5000, 'days' => 15],
+            ['status' => 'IN_TRANSIT', 'desc' => 'Pemeriksaan kepabeanan & konsolidasi muatan transshipment di Port of Singapore.', 'loc' => 'Port of Singapore Maritime Hub', 'lat' => 1.2644, 'lng' => 103.8400, 'days' => 14],
             ['status' => 'IN_TRANSIT', 'desc' => 'Melintasi perairan Samudra Hindia bagian selatan Sri Lanka pada kecepatan 19 knot.', 'loc' => 'Samudra Hindia (South Sri Lanka)', 'lat' => 5.9000, 'lng' => 80.5000, 'days' => 11],
             ['status' => 'IN_TRANSIT', 'desc' => 'Memasuki Selat Bab-el-Mandeb dan Laut Merah dengan pengawalan armada navigasi internasional.', 'loc' => 'Selat Bab-el-Mandeb & Laut Merah', 'lat' => 12.5800, 'lng' => 43.3300, 'days' => 8],
             ['status' => 'IN_TRANSIT', 'desc' => 'Melewati Terusan Suez menuju Laut Mediterania; suhu kontainer kopi terpantau stabil pada 20°C.', 'loc' => 'Terusan Suez / Port Said Gate', 'lat' => 31.2600, 'lng' => 32.3000, 'days' => 5],
@@ -532,6 +535,78 @@ class DatabaseSeeder extends Seeder
                 'latitude' => $wp['lat'],
                 'longitude' => $wp['lng'],
                 'occurred_at' => $wp['days'] > 0 ? Carbon::now()->subDays($wp['days']) : Carbon::now()->subHours(2),
+                'is_exception' => false,
+                'user_id' => $operator->id,
+            ]);
+        }
+
+        // Shipment 7: Group A - Pelabuhan Krueng Geukueh (Aceh Utara / Lhokseumawe) -> Port of Rotterdam (Netherlands)
+        $s7ExpDep = Carbon::now()->subDays(12);
+        $s7ExpArr = Carbon::now()->addDays(6);
+        $s7EstArr = Carbon::now()->addDays(6); // On-time
+
+        $s7 = Shipment::updateOrCreate(
+            ['shipment_number' => 'CT-2026-0007'],
+            [
+                'customer_id' => $customer1->id,
+                'carrier_id' => $carriers['CMA']->id,
+                'origin_id' => $locations['IDKRG']->id,
+                'destination_id' => $locations['NLRTM']->id,
+                'current_location_id' => null,
+                'cargo_type' => 'BIJI_KOPI_GAYO_ORGANIK',
+                'weight' => 22000.00,
+                'volume' => 58.00,
+                'expected_departure' => $s7ExpDep,
+                'expected_arrival' => $s7ExpArr,
+                'estimated_arrival' => $s7EstArr,
+                'actual_departure' => $s7ExpDep,
+                'current_status' => Shipment::STATUS_IN_TRANSIT,
+                'group_scenario' => 'GROUP_A',
+                'notes' => 'Komoditas pangan hasil bumi ekspor: Kopi Arabika Gayo Takengon & Pinang Kering Super dari Pelabuhan Krueng Geukueh (Aceh Utara / Lhokseumawe) tujuan Maasvlakte Rotterdam.',
+            ]
+        );
+        $etaService->evaluateDelay($s7);
+
+        ShipmentItem::firstOrCreate([
+            'shipment_id' => $s7->id,
+            'description' => 'Biji Kopi Arabika Gayo Specialty Organic (Bener Meriah / Takengon)',
+            'quantity' => 350,
+            'weight' => 17500.00,
+            'volume' => 45.00,
+            'hs_code' => '0901.11',
+        ]);
+
+        ShipmentItem::firstOrCreate([
+            'shipment_id' => $s7->id,
+            'description' => 'Biji Pinang Belah Kering Grade Super Ekspor Aceh',
+            'quantity' => 90,
+            'weight' => 4500.00,
+            'volume' => 13.00,
+            'hs_code' => '0802.80',
+        ]);
+
+        // Maritime Waypoints leading from Krueng Geukueh (Aceh Utara / Lhokseumawe) to Rotterdam
+        $waypointsS7 = [
+            ['status' => 'CREATED', 'desc' => 'Pendaftaran kargo ekspor kopi Arabika Gayo Organik di Pelabuhan Krueng Geukueh, Aceh Utara.', 'loc' => 'Pelabuhan Krueng Geukueh, Aceh Utara', 'lat' => 5.2442, 'lng' => 97.0225, 'days' => 12],
+            ['status' => 'PICKED_UP', 'desc' => 'Pemuatan 350 karung hermetik GrainPro kopi Gayo ke armada kontainer CMA CGM di dermaga KEK Arun.', 'loc' => 'Dermaga Curah Kering Krueng Geukueh', 'lat' => 5.2442, 'lng' => 97.0225, 'days' => 11],
+            ['status' => 'IN_TRANSIT', 'desc' => 'Kapal melintasi Selat Malaka barat melewati lepas pantai Sabang / Pulau Weh menuju Samudra Hindia.', 'loc' => 'Lepas Pantai Sabang / Selat Malaka Barat', 'lat' => 5.8900, 'lng' => 95.3200, 'days' => 9],
+            ['status' => 'IN_TRANSIT', 'desc' => 'Pelayaran di perairan bebas Samudra Hindia utara pada kecepatan jelajah 20 knot.', 'loc' => 'Samudra Hindia (Teluk Benggala Selatan)', 'lat' => 6.2000, 'lng' => 84.5000, 'days' => 7],
+            ['status' => 'IN_TRANSIT', 'desc' => 'Memasuki Laut Arab menuju koridor aman Teluk Aden.', 'loc' => 'Laut Arab & Teluk Aden', 'lat' => 12.8000, 'lng' => 48.0000, 'days' => 5],
+            ['status' => 'IN_TRANSIT', 'desc' => 'Clearance konvoi maritim di Terusan Suez Port Said menuju Laut Mediterania.', 'loc' => 'Terusan Suez / Port Said Gate', 'lat' => 30.5000, 'lng' => 32.4000, 'days' => 3],
+            ['status' => 'IN_TRANSIT', 'desc' => 'Melintasi Selat Gibraltar menuju perairan Samudra Atlantik.', 'loc' => 'Selat Gibraltar Coridor', 'lat' => 35.9500, 'lng' => -5.4000, 'days' => 1],
+            ['status' => 'IN_TRANSIT', 'desc' => '[POSISI TERKINI] Kapal berada di Selat Dover (English Channel) mendekati alur Maasvlakte Port of Rotterdam.', 'loc' => 'Selat Dover (English Channel)', 'lat' => 51.1200, 'lng' => 1.7500, 'days' => 0],
+        ];
+
+        foreach ($waypointsS7 as $idx => $wp) {
+            TrackingEvent::firstOrCreate([
+                'shipment_id' => $s7->id,
+                'status' => $wp['status'],
+                'description' => $wp['desc'],
+            ], [
+                'location_name' => $wp['loc'],
+                'latitude' => $wp['lat'],
+                'longitude' => $wp['lng'],
+                'occurred_at' => $wp['days'] > 0 ? Carbon::now()->subDays($wp['days']) : Carbon::now()->subHours(1),
                 'is_exception' => false,
                 'user_id' => $operator->id,
             ]);

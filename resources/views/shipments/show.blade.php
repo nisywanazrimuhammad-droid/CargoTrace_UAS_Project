@@ -148,9 +148,44 @@
                 </div>
             </div>
 
+            <!-- Professional ECDIS Maritime GPS Telemetry Bar (Cockpit HUD) -->
+            <div class="bg-slate-950 text-slate-200 border-x border-t border-slate-800 rounded-t-2xl px-3 py-2.5 sm:px-4 sm:py-3 flex flex-wrap items-center justify-between gap-2 text-xs font-mono select-none shadow-md">
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-950/90 border border-emerald-500/50 text-emerald-400 text-[11px] font-bold shadow-inner">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        <i class="fa-solid fa-satellite"></i> DGPS LOCK [WGS-84]
+                    </div>
+                    <div class="flex items-center gap-1.5 text-slate-300 bg-slate-900/80 px-2.5 py-1 rounded-lg border border-slate-800">
+                        <span class="text-slate-500 text-[10px] uppercase font-bold tracking-wider">GPS POS:</span>
+                        <span id="gpsLiveCoords" class="font-bold text-amber-300">
+                            {{ sprintf("%02d°%02d'N", abs($shipment->destination->latitude), (abs($shipment->destination->latitude) - floor(abs($shipment->destination->latitude))) * 60) }}
+                        </span>
+                    </div>
+                    <div class="hidden md:flex items-center gap-1.5 text-slate-300 bg-slate-900/80 px-2 py-1 rounded-lg border border-slate-800">
+                        <span class="text-slate-500 text-[10px] uppercase font-bold">SOG:</span>
+                        <span class="font-bold text-sky-300">18.5 Knots</span>
+                    </div>
+                    <div class="hidden md:flex items-center gap-1.5 text-slate-300 bg-slate-900/80 px-2 py-1 rounded-lg border border-slate-800">
+                        <span class="text-slate-500 text-[10px] uppercase font-bold">COG:</span>
+                        <span class="font-bold text-sky-300">318° NW</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="toggleGpsPoiLayer()" id="btnToggleGpsPoi" title="Tampilkan / Sembunyikan Fasilitas Wilayah (Dermaga, Silo, Karantina)"
+                        class="px-2.5 py-1 rounded-lg text-[11px] font-sans font-semibold bg-indigo-950 text-indigo-200 border border-indigo-500/50 hover:bg-indigo-900 transition flex items-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-crosshairs text-indigo-400"></i>
+                        <span>Fasilitas GPS: <b id="poiStatusText" class="text-emerald-400">ON</b></span>
+                    </button>
+                    <div class="text-[11px] text-slate-400 hidden lg:flex items-center gap-1">
+                        <i class="fa-solid fa-radar text-sky-400"></i> ECDIS Active
+                    </div>
+                </div>
+            </div>
+
             <!-- Map Container with Clean Floating Controls -->
-            <div class="relative w-full rounded-2xl border border-slate-200/90 overflow-hidden shadow-inner group">
-                <div id="shipmentMap" class="w-full h-[460px] sm:h-[500px] z-10 map-dark-mode"></div>
+            <div class="relative w-full rounded-b-2xl border-x border-b border-slate-800 overflow-hidden shadow-inner group">
+                <div id="shipmentMap" class="w-full h-[480px] sm:h-[520px] z-10 map-dark-mode"></div>
 
                 <!-- Touchpad-Friendly Zoom & Navigation Floating Bar -->
                 <div class="absolute top-3 right-3 z-20 bg-slate-900/90 backdrop-blur-md border border-slate-700/80 rounded-2xl p-1.5 flex items-center gap-1 text-white shadow-xl pointer-events-auto">
@@ -163,14 +198,23 @@
                         <i class="fa-solid fa-minus"></i>
                     </button>
                     <div class="w-px h-5 bg-slate-700 mx-0.5"></div>
-                    <button type="button" onclick="fitVoyageRoute()" title="Lihat Seluruh Rute" 
-                        class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 hover:text-white transition flex items-center gap-1">
-                        <i class="fa-solid fa-route text-[11px]"></i> <span class="hidden sm:inline">Rute Penuh</span>
+                    <button type="button" onclick="focusOnOrigin()" title="Pusatkan ke Pelabuhan Asal" 
+                        class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-400 hover:text-emerald-300 text-xs font-semibold transition flex items-center gap-1">
+                        <i class="fa-solid fa-anchor text-[11px]"></i> <span class="hidden sm:inline">Asal</span>
+                    </button>
+                    <button type="button" onclick="focusOnDestination()" title="Pusatkan ke Pelabuhan Tujuan" 
+                        class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-indigo-400 hover:text-indigo-300 text-xs font-semibold transition flex items-center gap-1">
+                        <i class="fa-solid fa-flag-checkered text-[11px]"></i> <span class="hidden sm:inline">Tujuan</span>
                     </button>
                     <button type="button" onclick="focusOnShip()" title="Pusatkan ke Kapal" 
                         class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 hover:text-amber-300 text-xs font-semibold transition flex items-center gap-1">
                         <i class="fa-solid fa-crosshairs text-[11px]"></i> <span class="hidden sm:inline">Kapal</span>
                     </button>
+                    <button type="button" onclick="fitVoyageRoute()" title="Lihat Seluruh Rute" 
+                        class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 hover:text-white transition flex items-center gap-1">
+                        <i class="fa-solid fa-route text-[11px]"></i> <span class="hidden sm:inline">Rute</span>
+                    </button>
+                    <div class="w-px h-5 bg-slate-700 mx-0.5"></div>
                     <button type="button" onclick="toggleShipmentTouchpadZoom()" id="shipBtnScrollZoom" title="Kunci / Buka Zoom Scroll Touchpad" 
                         class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition flex items-center gap-1.5">
                         <i class="fa-solid fa-lock text-slate-400"></i> <span class="hidden sm:inline">Scroll: Halaman</span>
@@ -192,14 +236,14 @@
                         <span class="w-3 h-3 rounded-full bg-indigo-600 border border-white shadow-sm"></span> Tujuan ({{ $shipment->destination->code }})
                     </span>
                     <span class="inline-flex items-center gap-1.5">
-                        <span class="w-3 h-3 rounded-full bg-amber-400 border border-white shadow-sm animate-pulse"></span> Posisi Kapal / Waypoint
+                        <span class="w-3 h-3 rounded-full bg-amber-400 border border-white shadow-sm animate-pulse"></span> Posisi Kapal
                     </span>
-                    <span class="text-slate-400 text-[11px] italic">
-                        *Klik marker pelabuhan manapun untuk melihat fasilitas &amp; cuaca wilayah itu.
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded-full bg-indigo-500 border border-white shadow-sm"></span> Fasilitas GPS Wilayah (Dermaga, Silo, Karantina)
                     </span>
                 </div>
                 <div class="text-[11px] text-slate-400">
-                    Map GIS &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" class="underline">OpenStreetMap</a> &bull; Esri Satellite
+                    <i class="fa-solid fa-crosshairs mr-1"></i> Arahkan kursor untuk koordinat GPS &bull; Klik fasilitas untuk spek &amp; cuaca live
                 </div>
             </div>
         </div>
@@ -798,15 +842,54 @@
         document.getElementById('regionModal').classList.add('hidden');
     }
 
-    // Leaflet.js Advanced Interactive GIS Implementation
+    // Leaflet.js Advanced Interactive GIS & ECDIS GPS Implementation
     let shipmentMap = null;
     let currentTileLayer = null;
     let vesselMarker = null;
+    let originMarker = null;
+    let destMarker = null;
     let fullVoyageBounds = null;
     let isShipmentTouchpadZoomActive = false;
+    let gpsPoiLayerGroup = null;
+    let isGpsPoiVisible = true;
 
     const osmUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
     const satUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+
+    function formatGpsCoords(lat, lng) {
+        const latDir = lat >= 0 ? 'N' : 'S';
+        const lngDir = lng >= 0 ? 'E' : 'W';
+        const absLat = Math.abs(lat);
+        const absLng = Math.abs(lng);
+        const latDeg = Math.floor(absLat);
+        const latMin = Math.floor((absLat - latDeg) * 60);
+        const latSec = Math.floor(((absLat - latDeg) * 60 - latMin) * 60);
+        const lngDeg = Math.floor(absLng);
+        const lngMin = Math.floor((absLng - lngDeg) * 60);
+        const lngSec = Math.floor(((absLng - lngDeg) * 60 - lngMin) * 60);
+        return `${String(latDeg).padStart(2, '0')}°${String(latMin).padStart(2, '0')}'${String(latSec).padStart(2, '0')}"${latDir}, ${String(lngDeg).padStart(3, '0')}°${String(lngMin).padStart(2, '0')}'${String(lngSec).padStart(2, '0')}"${lngDir}`;
+    }
+
+    function toggleGpsPoiLayer() {
+        isGpsPoiVisible = !isGpsPoiVisible;
+        const btn = document.getElementById('btnToggleGpsPoi');
+        const txt = document.getElementById('poiStatusText');
+        if (isGpsPoiVisible) {
+            if (gpsPoiLayerGroup && !shipmentMap.hasLayer(gpsPoiLayerGroup)) {
+                shipmentMap.addLayer(gpsPoiLayerGroup);
+            }
+            txt.innerText = 'ON';
+            txt.className = 'text-emerald-400';
+            btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-sans font-semibold bg-indigo-950 text-indigo-200 border border-indigo-500/50 hover:bg-indigo-900 transition flex items-center gap-1.5 shadow-sm';
+        } else {
+            if (gpsPoiLayerGroup && shipmentMap.hasLayer(gpsPoiLayerGroup)) {
+                shipmentMap.removeLayer(gpsPoiLayerGroup);
+            }
+            txt.innerText = 'OFF';
+            txt.className = 'text-slate-400';
+            btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-sans font-semibold bg-slate-900 text-slate-400 border border-slate-700 hover:bg-slate-800 transition flex items-center gap-1.5 shadow-sm';
+        }
+    }
 
     function setTileMode(mode) {
         const mapContainer = document.getElementById('shipmentMap');
@@ -827,17 +910,17 @@
 
         if (mode === 'dark') {
             btnDark.className = 'px-2.5 py-1 rounded-lg font-medium transition text-white bg-slate-800 shadow-sm';
-            mapContainer.className = 'w-full h-[460px] sm:h-[500px] z-10 map-dark-mode';
+            mapContainer.className = 'w-full h-[480px] sm:h-[520px] z-10 map-dark-mode';
             if (currentTileLayer) shipmentMap.removeLayer(currentTileLayer);
             currentTileLayer = L.tileLayer(osmUrl, Object.assign(tileOptions, { attribution: '&copy; OpenStreetMap' })).addTo(shipmentMap);
         } else if (mode === 'satellite') {
             btnSat.className = 'px-2.5 py-1 rounded-lg font-medium transition text-white bg-slate-800 shadow-sm';
-            mapContainer.className = 'w-full h-[460px] sm:h-[500px] z-10';
+            mapContainer.className = 'w-full h-[480px] sm:h-[520px] z-10';
             if (currentTileLayer) shipmentMap.removeLayer(currentTileLayer);
             currentTileLayer = L.tileLayer(satUrl, Object.assign(tileOptions, { attribution: 'Tiles &copy; Esri' })).addTo(shipmentMap);
         } else {
             btnStreet.className = 'px-2.5 py-1 rounded-lg font-medium transition text-white bg-slate-800 shadow-sm';
-            mapContainer.className = 'w-full h-[460px] sm:h-[500px] z-10';
+            mapContainer.className = 'w-full h-[480px] sm:h-[520px] z-10';
             if (currentTileLayer) shipmentMap.removeLayer(currentTileLayer);
             currentTileLayer = L.tileLayer(osmUrl, Object.assign(tileOptions, { attribution: '&copy; OpenStreetMap' })).addTo(shipmentMap);
         }
@@ -869,6 +952,20 @@
         if (vesselMarker) {
             shipmentMap.flyTo(vesselMarker.getLatLng(), 8, { duration: 1.5 });
             vesselMarker.openPopup();
+        }
+    }
+
+    function focusOnOrigin() {
+        if (originMarker) {
+            shipmentMap.flyTo(originMarker.getLatLng(), 11, { duration: 1.5 });
+            originMarker.openPopup();
+        }
+    }
+
+    function focusOnDestination() {
+        if (destMarker) {
+            shipmentMap.flyTo(destMarker.getLatLng(), 11, { duration: 1.5 });
+            destMarker.openPopup();
         }
     }
 
@@ -909,8 +1006,8 @@
         };
 
         shipmentMap = L.map('shipmentMap', {
-            zoomControl: false, // We use prominent custom buttons
-            scrollWheelZoom: false, // Touchpad scroll will smoothly scroll page, not hijack map!
+            zoomControl: false,
+            scrollWheelZoom: false, // Touchpad page scrolling remains natural and smooth!
             doubleClickZoom: true,
             touchZoom: true,
             dragging: true,
@@ -923,11 +1020,19 @@
             maxBoundsViscosity: 1.0
         }).setView([origin.lat, origin.lng], 4);
 
-        // Default: Dark Mode Tile
+        // Update live GPS coordinates on mousemove across chart
+        shipmentMap.on('mousemove', function(e) {
+            const gpsEl = document.getElementById('gpsLiveCoords');
+            if (gpsEl) {
+                gpsEl.innerText = formatGpsCoords(e.latlng.lat, e.latlng.lng);
+            }
+        });
+
+        // Default: Dark Mode ECDIS Tile
         currentTileLayer = L.tileLayer(osmUrl, {
             maxZoom: 18,
             minZoom: 2.2,
-            noWrap: true, // Prevents repeating world tiles horizontally
+            noWrap: true,
             bounds: [[-85, -180], [85, 180]],
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         }).addTo(shipmentMap);
@@ -949,9 +1054,9 @@
             iconAnchor: [16, 16]
         });
 
-        const originMarker = L.marker([origin.lat, origin.lng], { icon: originIcon }).addTo(shipmentMap);
+        originMarker = L.marker([origin.lat, origin.lng], { icon: originIcon }).addTo(shipmentMap);
         originMarker.bindPopup(`
-            <div class="p-3 text-slate-800 text-xs">
+            <div class="p-3 text-slate-800 text-xs min-w-[210px]">
                 <div class="flex items-center gap-1.5 font-bold text-emerald-700 uppercase mb-1">
                     <i class="fa-solid fa-anchor"></i> Pelabuhan Asal
                 </div>
@@ -992,7 +1097,7 @@
 
                     vesselMarker = L.marker([{{ $ev->latitude }}, {{ $ev->longitude }}], { icon: vesselIcon }).addTo(shipmentMap);
                     vesselMarker.bindPopup(`
-                        <div class="p-3 text-slate-800 text-xs">
+                        <div class="p-3 text-slate-800 text-xs min-w-[220px]">
                             <div class="flex items-center justify-between gap-2 mb-1">
                                 <span class="font-bold text-amber-600 uppercase flex items-center gap-1">
                                     <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span> Posisi Kapal Live
@@ -1028,12 +1133,12 @@
 
                     const wp_{{ $ev->id }} = L.marker([{{ $ev->latitude }}, {{ $ev->longitude }}], { icon: wpIcon_{{ $ev->id }} }).addTo(shipmentMap);
                     wp_{{ $ev->id }}.bindPopup(`
-                        <div class="p-2.5 text-slate-800 text-xs">
+                        <div class="p-2.5 text-slate-800 text-xs min-w-[200px]">
                             <div class="flex items-center gap-1.5 font-bold {{ $ev->is_exception ? 'text-rose-600' : 'text-blue-600' }} uppercase text-[10px]">
                                 {{ $ev->status }}
                             </div>
                             <div class="font-bold text-slate-900 mt-0.5">{{ $ev->location_name ?? 'Waypoint Navigasi' }}</div>
-                            <div class="text-[11px] text-slate-600 mt-1">{{ $ev->description }}</div>
+                            <div class="text-[11px] text-slate-600 mt-1 leading-snug">{{ $ev->description }}</div>
                             <div class="mt-1 text-[10px] text-slate-400">{{ $ev->occurred_at->format('M d, H:i') }}</div>
                         </div>
                     `);
@@ -1058,9 +1163,9 @@
             iconAnchor: [16, 16]
         });
 
-        const destMarker = L.marker([destination.lat, destination.lng], { icon: destIcon }).addTo(shipmentMap);
+        destMarker = L.marker([destination.lat, destination.lng], { icon: destIcon }).addTo(shipmentMap);
         destMarker.bindPopup(`
-            <div class="p-3 text-slate-800 text-xs">
+            <div class="p-3 text-slate-800 text-xs min-w-[210px]">
                 <div class="flex items-center gap-1.5 font-bold ${isLiverpool ? 'text-amber-600' : 'text-blue-700'} uppercase mb-1">
                     <i class="fa-solid fa-flag-checkered"></i> Pelabuhan Tujuan ${isLiverpool ? '(UK Hub)' : ''}
                 </div>
@@ -1074,9 +1179,8 @@
         `);
         latLngs.push([destination.lat, destination.lng]);
 
-        // 4. Draw High-Visibility Directional Polyline
+        // 4. Directional Polyline
         if (latLngs.length > 1) {
-            // Glowing Backdrop Line
             L.polyline(latLngs, {
                 color: isLiverpool ? '#fbbf24' : '#38bdf8',
                 weight: 5,
@@ -1084,7 +1188,6 @@
                 lineCap: 'round'
             }).addTo(shipmentMap);
 
-            // Core Navigation Track Line
             const mainPolyline = L.polyline(latLngs, {
                 color: isLiverpool ? '#f59e0b' : '#2563eb',
                 weight: 3,
@@ -1096,6 +1199,312 @@
             fullVoyageBounds = mainPolyline.getBounds();
             shipmentMap.fitBounds(fullVoyageBounds, { padding: [50, 50] });
         }
+
+        // ==========================================
+        // 5. GPS REGIONAL POINTS OF INTEREST (POIs) LAYER
+        // ==========================================
+        const regionalPois = [
+            // --- PELABUHAN BELAWAN (MEDAN) ---
+            {
+                port_code: 'IDBLW',
+                name: 'Belawan International Container Terminal (BICT)',
+                category: 'TERMINAL',
+                categoryLabel: 'Dermaga Petikemas',
+                icon: 'fa-warehouse',
+                color: '#6366f1',
+                lat: 3.7865,
+                lng: 98.6870,
+                desc: 'Terminal petikemas laut dalam 11m dengan gantry crane khusus ekspor kopi Mandheling & hortikultura Sumatera.',
+                spec: 'Panjang 550m • Reefer plugs: 240 unit • Alur Selat Malaka'
+            },
+            {
+                port_code: 'IDBLW',
+                name: 'Balai Besar Karantina Pertanian Belawan',
+                category: 'QUARANTINE',
+                categoryLabel: 'Karantina & Biosecurity',
+                icon: 'fa-shield-halved',
+                color: '#10b981',
+                lat: 3.7800,
+                lng: 98.6795,
+                desc: 'Pusat karantina dan sertifikasi fitosanitari ekspor produk agro nusantara bebas hama & residu kimia.',
+                spec: 'Lab Pengujian Residu Pangan • Akreditasi ISPM-15 Internasional'
+            },
+            {
+                port_code: 'IDBLW',
+                name: 'Silo & Tangki Curah Pangan Ujung Baru Belawan',
+                category: 'SILO',
+                categoryLabel: 'Silo Hasil Bumi',
+                icon: 'fa-wheat-awn',
+                color: '#f59e0b',
+                lat: 3.7915,
+                lng: 98.6910,
+                desc: 'Fasilitas penampungan curah pangan, biji-bijian, dan minyak nabati food-grade sebelum loading kapal tanker.',
+                spec: 'Kapasitas 85.000 Ton • Pipa loading otomatis 800 ton/jam'
+            },
+            {
+                port_code: 'IDBLW',
+                name: 'Menara Mercusuar & VTS Selat Malaka Belawan',
+                category: 'BEACON',
+                categoryLabel: 'Radar Navigasi & VTS',
+                icon: 'fa-tower-observation',
+                color: '#0284c7',
+                lat: 3.7950,
+                lng: 98.6780,
+                desc: 'Stasiun radar navigasi dan pandu alur laut dalam Selat Malaka untuk keselamatan kapal logistik.',
+                spec: 'Jangkauan radar 30 NM • Saluran VHF Maritim Ch 16/12'
+            },
+
+            // --- PELABUHAN KRUENG GEUKUEH (ACEH UTARA / LHOKSEUMAWE) ---
+            {
+                port_code: 'IDKRG',
+                name: 'Dermaga Curah Kering & Petikemas Krueng Geukueh',
+                category: 'TERMINAL',
+                categoryLabel: 'Dermaga Agro KEK Arun',
+                icon: 'fa-warehouse',
+                color: '#6366f1',
+                lat: 5.2465,
+                lng: 97.0245,
+                desc: 'Dermaga strategis pesisir utara Aceh untuk sandar kapal curah agro dan petikemas ekspor hasil bumi.',
+                spec: 'Panjang 268m • Kedalaman -10.5m LWS • Akses Selat Malaka'
+            },
+            {
+                port_code: 'IDKRG',
+                name: 'Gudang Hermetik Kopi Gayo & Pinang KEK Arun',
+                category: 'SILO',
+                categoryLabel: 'Gudang Hermetik Kopi Gayo',
+                icon: 'fa-wheat-awn',
+                color: '#f59e0b',
+                lat: 5.2405,
+                lng: 97.0185,
+                desc: 'Sentra bagging berstandar GrainPro kedap udara untuk kopi Arabika Gayo Takengon dan pinang kering super.',
+                spec: 'Kapasitas 15.000 Ton • Suhu stabil 18-22°C bebas kelembapan'
+            },
+            {
+                port_code: 'IDKRG',
+                name: 'Balai Karantina Pertanian Kelas II Lhokseumawe',
+                category: 'QUARANTINE',
+                categoryLabel: 'Karantina Pertanian Aceh',
+                icon: 'fa-shield-halved',
+                color: '#10b981',
+                lat: 5.2480,
+                lng: 97.0270,
+                desc: 'Penerbitan Phytosanitary Certificate ekspor komoditas organik Aceh menuju Rotterdam & Eropa.',
+                spec: 'Inspeksi Mikotoksin & Residu Pangan Standar Uni Eropa'
+            },
+            {
+                port_code: 'IDKRG',
+                name: 'Mercusuar Pemandu Selat Malaka Krueng Geukueh',
+                category: 'BEACON',
+                categoryLabel: 'Mercusuar Pemandu',
+                icon: 'fa-tower-observation',
+                color: '#0284c7',
+                lat: 5.2505,
+                lng: 97.0210,
+                desc: 'Menara suar pemandu kapal kargo yang memasuki muara Krueng Geukueh dari Selat Malaka.',
+                spec: 'Jarak tampak cahaya 18 NM • Karakter Fl W 5s'
+            },
+
+            // --- PORT OF LIVERPOOL (UK) ---
+            {
+                port_code: 'GBLIV',
+                name: 'Liverpool2 Deepwater Container Terminal (Seaforth)',
+                category: 'TERMINAL',
+                categoryLabel: 'Dermaga Megaship UK',
+                icon: 'fa-warehouse',
+                color: '#6366f1',
+                lat: 53.4685,
+                lng: -3.0235,
+                desc: 'Terminal kontainer laut dalam modern mampu melayani kapal megaship hingga 20.000 TEU langsung di mulut Mersey.',
+                spec: 'Draft 16.5m • 8 unit STS Cranes • Terminal Kargo Otomatis'
+            },
+            {
+                port_code: 'GBLIV',
+                name: 'Seaforth Bulk Grain & Foodstuff Silo Complex',
+                category: 'SILO',
+                categoryLabel: 'Silo Pangan Royal Seaforth',
+                icon: 'fa-wheat-awn',
+                color: '#f59e0b',
+                lat: 53.4625,
+                lng: -3.0135,
+                desc: 'Kompleks silo pangan curah terbesar di pantai barat Inggris untuk biji kopi, beras, dan serealia.',
+                spec: 'Kapasitas 100.000 Ton • Automated Temperature & Pest Control'
+            },
+            {
+                port_code: 'GBLIV',
+                name: 'DEFRA & Mersey Port Health Border Control Post',
+                category: 'QUARANTINE',
+                categoryLabel: 'Biosecurity & DEFRA Inspection',
+                icon: 'fa-shield-halved',
+                color: '#10b981',
+                lat: 53.4605,
+                lng: -3.0165,
+                desc: 'Stasiun resmi verifikasi biosecurity dan mutu pangan organik impor Kerajaan Inggris (UK).',
+                spec: 'Inspeksi Organoleptik & Lab Residu Organik UK Gov'
+            },
+            {
+                port_code: 'GBLIV',
+                name: 'Mersey Bar Navigational Beacon & Light Vessel',
+                category: 'BEACON',
+                categoryLabel: 'Radar Alur Teluk Liverpool',
+                icon: 'fa-tower-observation',
+                color: '#0284c7',
+                lat: 53.5120,
+                lng: -3.2050,
+                desc: 'Stasiun radar maritim pemandu kapal kargo alur masuk Teluk Liverpool dan Muara Sungai Mersey.',
+                spec: 'VTS Channel 12 VHF • DGPS Differential Correction Station'
+            },
+
+            // --- PORT OF TANJUNG PRIOK (JAKARTA) ---
+            {
+                port_code: 'IDJKT',
+                name: 'Jakarta International Container Terminal (JICT 1)',
+                category: 'TERMINAL',
+                categoryLabel: 'Terminal Petikemas Utama',
+                icon: 'fa-warehouse',
+                color: '#6366f1',
+                lat: -6.1035,
+                lng: 106.8860,
+                desc: 'Terminal kontainer terbesar di Laut Jawa melayani rute pelayaran maritim internasional.',
+                spec: 'Draught 14m • 16 Super Post Panamax Cranes'
+            },
+            {
+                port_code: 'IDJKT',
+                name: 'Balai Besar Karantina Pertanian Tanjung Priok',
+                category: 'QUARANTINE',
+                categoryLabel: 'Karantina Pertanian Kalibesar',
+                icon: 'fa-shield-halved',
+                color: '#10b981',
+                lat: -6.1075,
+                lng: 106.8820,
+                desc: 'Pos pemeriksaan phytosanitary sertifikasi ekspor hasil bumi, rempah, dan beras organik nusantara.',
+                spec: 'Sistem e-Cert Global • Lab PCR Hama Terakreditasi'
+            },
+            {
+                port_code: 'IDJKT',
+                name: 'Integrated Food-Grade Cold Storage Pelindo',
+                category: 'COLD',
+                categoryLabel: 'Cold Storage Rantai Dingin',
+                icon: 'fa-snowflake',
+                color: '#06b6d4',
+                lat: -6.1055,
+                lng: 106.8910,
+                desc: 'Depot rantai dingin khusus produk hortikultura dan hasil laut pangan.',
+                spec: 'Suhu -25°C s/d +4°C • Kapasitas 12.000 Ton'
+            },
+
+            // --- PORT OF ROTTERDAM (NETHERLANDS) ---
+            {
+                port_code: 'NLRTM',
+                name: 'Maasvlakte 2 Automated Megaship Berths',
+                category: 'TERMINAL',
+                categoryLabel: 'Dermaga Otomatis Maasvlakte',
+                icon: 'fa-warehouse',
+                color: '#6366f1',
+                lat: 51.9560,
+                lng: 4.0220,
+                desc: 'Megaterminal laut dalam terotomatisasi penuh tanpa emisi karbon di muara Sungai Rhine.',
+                spec: 'Kedalaman 20m • Fully Automated Guided Vehicles (AGV)'
+            },
+            {
+                port_code: 'NLRTM',
+                name: 'Rotterdam Cool Port Agro Distribution Hub',
+                category: 'COLD',
+                categoryLabel: 'Pusat Logistik Rantai Dingin EU',
+                icon: 'fa-snowflake',
+                color: '#06b6d4',
+                lat: 51.8890,
+                lng: 4.3920,
+                desc: 'Hub distribusi suhu terkontrol terbesar Uni Eropa untuk hasil bumi dan buah tropis nusantara.',
+                spec: 'Kapasitas 40.000 Palet • Cross-docking 24/7'
+            },
+            {
+                port_code: 'NLRTM',
+                name: 'NVWA European Food Safety Border Gate',
+                category: 'QUARANTINE',
+                categoryLabel: 'Inspeksi Pangan Uni Eropa',
+                icon: 'fa-shield-halved',
+                color: '#10b981',
+                lat: 51.9310,
+                lng: 4.1220,
+                desc: 'Otoritas inspeksi resmi pangan Belanda dan Uni Eropa untuk clearance karantina produk pertanian impor.',
+                spec: 'EU Phytosanitary Rapid Assessment Station'
+            },
+
+            // --- PORT OF SINGAPORE ---
+            {
+                port_code: 'SGSIN',
+                name: 'PSA Tuas Mega Automated Container Terminal',
+                category: 'TERMINAL',
+                categoryLabel: 'Megaport Otomatis Tuas',
+                icon: 'fa-warehouse',
+                color: '#6366f1',
+                lat: 1.2220,
+                lng: 103.6420,
+                desc: 'Hub transshipment kargo pangan tercanggih di Selat Malaka melayani 65 juta TEU per tahun.',
+                spec: 'Draft 21m • AI-Driven Yard Cranes • Zero Carbon'
+            },
+            {
+                port_code: 'SGSIN',
+                name: 'Singapore Food Agency (SFA) Gateway',
+                category: 'QUARANTINE',
+                categoryLabel: 'SFA Biosecurity Gate',
+                icon: 'fa-shield-halved',
+                color: '#10b981',
+                lat: 1.2760,
+                lng: 103.8060,
+                desc: 'Stasiun pengujian mutu makanan segar dan reefer container transit internasional.',
+                spec: 'Food Safety Accreditation & Fast-track Transshipment'
+            }
+        ];
+
+        // Create POI Marker Layer Group
+        gpsPoiLayerGroup = L.layerGroup();
+
+        regionalPois.forEach(poi => {
+            const poiIcon = L.divIcon({
+                className: 'custom-map-icon',
+                html: `
+                    <div class="relative flex items-center justify-center cursor-pointer group" title="${poi.name}">
+                        <div class="w-6 h-6 rounded-xl bg-slate-950 border border-slate-700 shadow-lg flex items-center justify-center text-[10px] transform group-hover:scale-125 transition-transform" style="color: ${poi.color}">
+                            <i class="fa-solid ${poi.icon}"></i>
+                        </div>
+                    </div>
+                `,
+                iconSize: [24, 24],
+                iconAnchor: [12, 12]
+            });
+
+            const m = L.marker([poi.lat, poi.lng], { icon: poiIcon });
+            m.bindPopup(`
+                <div class="p-3 text-slate-800 text-xs min-w-[230px]">
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <span class="px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200">
+                            ${poi.categoryLabel}
+                        </span>
+                        <span class="text-[10px] font-mono text-emerald-600 font-bold flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> GPS POI
+                        </span>
+                    </div>
+                    <div class="font-bold text-sm text-slate-900 mt-1">${poi.name}</div>
+                    <div class="text-[11px] text-slate-600 mt-1 leading-snug">${poi.desc}</div>
+                    <div class="mt-2 p-2 bg-slate-50 rounded-lg border border-slate-200/80 text-[10px] text-slate-600 space-y-0.5">
+                        <div><strong class="text-slate-800">Spesifikasi:</strong> ${poi.spec}</div>
+                        <div><strong class="text-slate-800">Status Operasi:</strong> <span class="text-emerald-700 font-semibold">Aktif 24/7 Food-Grade</span></div>
+                    </div>
+                    <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-[9px] font-mono text-slate-400">${formatGpsCoords(poi.lat, poi.lng)}</span>
+                        <button onclick="openRegionDrawer('${poi.port_code}')" class="text-[10px] font-bold text-blue-600 hover:underline flex items-center gap-1">
+                            <i class="fa-solid fa-satellite-dish"></i> Info Wilayah &rarr;
+                        </button>
+                    </div>
+                </div>
+            `);
+
+            gpsPoiLayerGroup.addLayer(m);
+        });
+
+        // Add POIs to map by default
+        gpsPoiLayerGroup.addTo(shipmentMap);
     });
 </script>
 @endpush

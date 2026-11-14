@@ -75,6 +75,20 @@ class Location extends Model
                 'Dermaga Khusus Ekspor Biji-bijian & Komoditas Hasil Bumi',
                 'Direct Highway Access to Java Agricultural Hinterlands',
             ],
+            'IDKRG' => [
+                'Dermaga Curah Kering & Petikemas Krueng Geukueh (Aceh Utara)',
+                'Terminal Logistik Komoditas Agro KEK Arun Lhokseumawe',
+                'Balai Karantina Pertanian & Sertifikasi Mutu Ekspor Pangan Lhokseumawe',
+                'Pergudangan Ekspor Biji Kopi Gayo Organik & Pinang Kering',
+                'Akses Langsung Jalur Pelayaran Internasional Selat Malaka',
+            ],
+            'IDBLW' => [
+                'Belawan International Container Terminal (BICT Medan)',
+                'Terminal Curah & Komoditas Hasil Bumi Ujung Baru Belawan',
+                'Balai Besar Karantina Pertanian Belawan (Phytosanitary & Food Safety)',
+                'Integrated Cold Storage & Reefer Yard Komoditas Pangan Sumatera',
+                'Jalur Kereta Api Barang Logistik Belawan - Kawasan Agro Sumatera Utara',
+            ],
             'SGSIN' => [
                 'PSA Tuas Mega Automated Container Terminal',
                 'International Food Transshipment & Reefer Hub',
@@ -146,6 +160,20 @@ class Location extends Model
                 'Beras Pandan Wangi & Beras Merah',
                 'Buah Manggis & Buah Naga Segar',
             ],
+            'IDKRG' => [
+                'Biji Kopi Arabika Gayo Organik (Takengon & Bener Meriah)',
+                'Biji Pinang Kering Super (Betel Nuts)',
+                'Minyak Atsiri Nilam Murni Aceh (Patchouli)',
+                'Biji Kakao Fermentasi Pidie & Aceh Utara',
+                'Pisang Barangan & Rempah Kering Tradisional',
+            ],
+            'IDBLW' => [
+                'Biji Kopi Arabika Mandheling & Sidikalang Grade 1',
+                'Biji Kakao Fermentasi Ekspor Deli Serdang',
+                'Minyak Nabati Sawit Pangan & Minyak Goreng Higienis',
+                'Sayuran Segar Dataran Tinggi Berastagi (Karo)',
+                'Rempah-rempah & Jahe Gajah Sumatera',
+            ],
             'SGSIN' => [
                 'Transshipment Komoditas Pangan Asia Pasifik',
                 'Hasil Laut & Seafood Beku (Reefer Cold-chain)',
@@ -204,6 +232,8 @@ class Location extends Model
         $map = [
             'GBLIV' => 'Gerbang logistik maritim utama pantai barat Britania Raya (UK), pelabuhan strategis impor komoditas kopi, kakao, dan pangan olahan ke pasar Inggris Raya dan Irlandia.',
             'IDJKT' => 'Pelabuhan kontainer utama Republik Indonesia di Laut Jawa, sentra ekspor komoditas hasil bumi nusantara, kopi single-origin, rempah-rempah, dan beras organik.',
+            'IDKRG' => 'Pelabuhan laut strategis di pesisir utara Aceh (Kabupaten Aceh Utara / Kota Lhokseumawe), gerbang utama ekspor kopi Arabika Gayo dan komoditas agro Kawasan Ekonomi Khusus (KEK) Arun menuju Selat Malaka dan pasar dunia.',
+            'IDBLW' => 'Pelabuhan ekspor tersibuk dan terbesar di Pulau Sumatera yang berpusat di Kota Medan, hub maritim Selat Malaka untuk ekspor kopi Mandheling, kakao, dan komoditas pangan dataran tinggi Sumatera Utara ke Eropa dan Asia.',
             'SGSIN' => 'Hub transshipment tersibuk di Selat Malaka, pusat konsolidasi logistik maritim hasil bumi Asia Tenggara menuju jaringan distribusi global.',
             'NLRTM' => 'Pelabuhan laut terbesar di benua Eropa, gerbang utama distribusi pangan rantai dingin dan hasil bumi untuk pasar Uni Eropa.',
             'DEHAM' => 'Pusat perdagangan kopi dan rempah bersejarah di Eropa Tengah, terhubung dengan jalur kereta kargo langsung ke Jerman, Austria, dan Eropa Timur.',

@@ -56,24 +56,13 @@ class DashboardController extends Controller
 
         $recentExceptions = $openExceptionsQuery->get();
 
-        // Global Fleet Shipments for the interactive maritime explorer map
-        $fleetShipments = Shipment::with(['origin', 'destination', 'carrier', 'latestTrackingEvent', 'items'])
-            ->forUser($user)
-            ->byScenario($scenarioParam)
-            ->get();
-
-        // All global port hubs for regional inspection
-        $allLocations = \App\Models\Location::withCount(['originShipments', 'destinationShipments'])->get();
-
         return view('dashboard.index', compact(
             'user',
             'metrics',
             'selectedScenario',
             'currentThreshold',
             'recentShipments',
-            'recentExceptions',
-            'fleetShipments',
-            'allLocations'
+            'recentExceptions'
         ));
     }
 }
