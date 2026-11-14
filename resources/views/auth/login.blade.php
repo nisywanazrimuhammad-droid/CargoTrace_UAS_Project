@@ -16,9 +16,9 @@
                 <x-application-logo size="xl" :withText="false" />
             </div>
             <h1 class="text-2xl font-black text-white tracking-tight uppercase">
-                Cargo<span class="bg-gradient-to-r from-cyan-400 via-sky-300 to-blue-400 bg-clip-text text-transparent">Trace</span>
+                Cargo<span class="bg-gradient-to-r from-emerald-400 via-teal-300 to-amber-300 bg-clip-text text-transparent">Trace</span>
             </h1>
-            <p class="text-xs text-slate-400 mt-1 font-medium">Enterprise Shipment Visibility &bull; UAS Web Programming 2</p>
+            <p class="text-xs text-slate-400 mt-1 font-medium">Bahan Pokok Pangan &amp; Hasil Bumi &bull; Shipment Visibility Platform</p>
         </div>
 
         <!-- Card -->

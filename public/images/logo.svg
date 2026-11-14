@@ -1,52 +1,69 @@
 <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
     <defs>
-        <linearGradient id="ctBadgeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#0f172a" />
-            <stop offset="50%" stop-color="#1e1b4b" />
-            <stop offset="100%" stop-color="#020617" />
+        <linearGradient id="agroBadgeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#062e24" />
+            <stop offset="50%" stop-color="#0f2537" />
+            <stop offset="100%" stop-color="#021410" />
         </linearGradient>
-        <linearGradient id="ctTopFace" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#38bdf8" />
-            <stop offset="100%" stop-color="#0284c7" />
+        <linearGradient id="agroBorderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#34d399" stop-opacity="0.8" />
+            <stop offset="50%" stop-color="#fbbf24" stop-opacity="0.6" />
+            <stop offset="100%" stop-color="#059669" stop-opacity="0.3" />
         </linearGradient>
-        <linearGradient id="ctLeftFace" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#1d4ed8" />
-            <stop offset="100%" stop-color="#1e3a8a" />
+        <linearGradient id="goldenGrain" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#d97706" />
+            <stop offset="50%" stop-color="#f59e0b" />
+            <stop offset="100%" stop-color="#fef08a" />
         </linearGradient>
-        <linearGradient id="ctRightFace" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#2563eb" />
-            <stop offset="100%" stop-color="#1d4ed8" />
+        <linearGradient id="freshLeaf" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#6ee7b7" />
+            <stop offset="50%" stop-color="#10b981" />
+            <stop offset="100%" stop-color="#047857" />
         </linearGradient>
-        <linearGradient id="ctTraceGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.2" />
-            <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.8" />
-            <stop offset="100%" stop-color="#60a5fa" stop-opacity="1" />
+        <linearGradient id="cargoTopAgro" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#34d399" />
+            <stop offset="100%" stop-color="#059669" />
         </linearGradient>
-        <radialGradient id="ctBeaconGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#34d399" stop-opacity="1" />
-            <stop offset="40%" stop-color="#10b981" stop-opacity="0.8" />
-            <stop offset="100%" stop-color="#059669" stop-opacity="0" />
+        <linearGradient id="cargoLeftAgro" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#064e3b" />
+            <stop offset="100%" stop-color="#022c22" />
+        </linearGradient>
+        <linearGradient id="cargoRightAgro" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#047857" />
+            <stop offset="100%" stop-color="#065f46" />
+        </linearGradient>
+        <linearGradient id="agroTraceGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#10b981" stop-opacity="0.2" />
+            <stop offset="50%" stop-color="#fbbf24" stop-opacity="0.8" />
+            <stop offset="100%" stop-color="#fef08a" stop-opacity="1" />
+        </linearGradient>
+        <radialGradient id="harvestGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fbbf24" stop-opacity="1" />
+            <stop offset="50%" stop-color="#f59e0b" stop-opacity="0.8" />
+            <stop offset="100%" stop-color="#b45309" stop-opacity="0" />
         </radialGradient>
-        <linearGradient id="ctBorderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.6" />
-            <stop offset="50%" stop-color="#6366f1" stop-opacity="0.4" />
-            <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.2" />
-        </linearGradient>
     </defs>
-    <rect x="4" y="4" width="112" height="112" rx="28" fill="url(#ctBadgeGrad)" stroke="url(#ctBorderGrad)" stroke-width="2.5" />
-    <circle cx="60" cy="60" r="44" stroke="#38bdf8" stroke-opacity="0.12" stroke-width="1.5" stroke-dasharray="3 3" />
-    <circle cx="60" cy="60" r="32" stroke="#38bdf8" stroke-opacity="0.15" stroke-width="1" />
-    <path d="M60 27L84 39L60 51L36 39L60 27Z" fill="url(#ctTopFace)" />
-    <path d="M48 33L72 45M54 30L78 42M42 36L66 48" stroke="#bae6fd" stroke-width="1" stroke-linecap="round" stroke-opacity="0.6" />
-    <path d="M36 39L60 51V79L36 67V39Z" fill="url(#ctLeftFace)" />
-    <path d="M42 45V70M48 48V73M54 51V76" stroke="#172554" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.5" />
-    <path d="M60 51L84 39V67L60 79V51Z" fill="url(#ctRightFace)" />
-    <path d="M66 51V76M72 48V73M78 45V70" stroke="#1e3a8a" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.5" />
-    <path d="M60 27L84 39M60 27L36 39M60 51V79" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.4" />
-    <path d="M22 68C18 78 26 89 44 93C68 98 94 92 98 76C101 64 94 51 86 42" stroke="url(#ctTraceGrad)" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 2" />
-    <path d="M30 78C45 92 78 94 96 74" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" />
-    <circle cx="86" cy="42" r="10" fill="url(#ctBeaconGlow)" />
-    <circle cx="86" cy="42" r="5" fill="#10b981" stroke="#ffffff" stroke-width="2" />
-    <circle cx="86" cy="42" r="2" fill="#ffffff" />
-    <path d="M86 33V36M86 48V51M77 42H80M92 42H95" stroke="#34d399" stroke-width="1.5" stroke-linecap="round" />
+    <rect x="4" y="4" width="112" height="112" rx="28" fill="url(#agroBadgeGrad)" stroke="url(#agroBorderGrad)" stroke-width="2.5" />
+    <circle cx="60" cy="60" r="45" stroke="#34d399" stroke-opacity="0.1" stroke-width="1.2" stroke-dasharray="3 3" />
+    <circle cx="60" cy="60" r="32" stroke="#fbbf24" stroke-opacity="0.12" stroke-width="1" />
+    <path d="M24 88C28 72 34 52 46 36" stroke="url(#goldenGrain)" stroke-width="2.2" stroke-linecap="round" />
+    <path d="M27 82C23 78 26 73 31 75C34 76 34 81 27 82Z" fill="url(#goldenGrain)" />
+    <path d="M30 72C25 68 28 62 34 64C37 66 37 71 30 72Z" fill="url(#goldenGrain)" />
+    <path d="M34 61C29 57 32 51 38 53C41 55 41 60 34 61Z" fill="url(#goldenGrain)" />
+    <path d="M40 50C36 45 39 39 45 42C48 43 47 49 40 50Z" fill="url(#goldenGrain)" />
+    <path d="M46 39C43 33 48 29 52 32C55 35 53 40 46 39Z" fill="url(#goldenGrain)" />
+    <path d="M25 86C20 82 18 72 24 66C29 62 35 68 31 77C29 81 26 84 25 86Z" fill="url(#freshLeaf)" opacity="0.9" />
+    <path d="M64 34L88 46L64 58L40 46L64 34Z" fill="url(#cargoTopAgro)" />
+    <path d="M52 40L76 52M58 37L82 49M46 43L70 55" stroke="#d1fae5" stroke-width="1.2" stroke-linecap="round" stroke-opacity="0.7" />
+    <path d="M40 46L64 58V85L40 73V46Z" fill="url(#cargoLeftAgro)" />
+    <path d="M46 51V76M52 54V79M58 57V82" stroke="#022c22" stroke-width="1.6" stroke-linecap="round" />
+    <path d="M64 58L88 46V73L64 85V58Z" fill="url(#cargoRightAgro)" />
+    <path d="M70 57V82M76 54V79M82 51V76" stroke="#064e3b" stroke-width="1.6" stroke-linecap="round" />
+    <path d="M64 34L88 46M64 34L40 46M64 58V85" stroke="#a7f3d0" stroke-width="1.2" stroke-opacity="0.5" />
+    <path d="M26 82C32 94 56 100 78 95C96 90 102 78 100 64C98 52 92 42 86 36" stroke="url(#agroTraceGrad)" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="4 2" />
+    <path d="M38 88C52 96 74 96 90 85" stroke="#34d399" stroke-width="2" stroke-linecap="round" />
+    <circle cx="86" cy="36" r="11" fill="url(#harvestGlow)" />
+    <circle cx="86" cy="36" r="5.5" fill="#f59e0b" stroke="#ffffff" stroke-width="2" />
+    <circle cx="86" cy="36" r="2" fill="#ffffff" />
+    <path d="M86 26V30M86 42V46M76 36H80M92 36H96" stroke="#fef08a" stroke-width="1.6" stroke-linecap="round" />
 </svg>

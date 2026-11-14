@@ -15,115 +15,142 @@
 @endphp
 
 <div class="inline-flex items-center gap-3">
-    <!-- Custom Vector Logo Mark -->
+    <!-- Custom Agro-Food Logistics Vector Logo Mark -->
     <div class="{{ $dimensions }} relative flex-shrink-0 group">
-        <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full drop-shadow-lg transform transition-transform duration-300 group-hover:scale-105">
+        <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full drop-shadow-xl transform transition-transform duration-300 group-hover:scale-105">
             <defs>
-                <!-- Outer Squircle Badge Gradient -->
-                <linearGradient id="ctBadgeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#0f172a" />
-                    <stop offset="50%" stop-color="#1e1b4b" />
-                    <stop offset="100%" stop-color="#020617" />
+                <!-- Outer Badge: Deep Agro-Navy Gradient -->
+                <linearGradient id="agroBadgeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#062e24" />
+                    <stop offset="50%" stop-color="#0f2537" />
+                    <stop offset="100%" stop-color="#021410" />
                 </linearGradient>
 
-                <!-- Container Top Face Gradient -->
-                <linearGradient id="ctTopFace" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#38bdf8" />
-                    <stop offset="100%" stop-color="#0284c7" />
+                <!-- Border Glow: Emerald & Gold -->
+                <linearGradient id="agroBorderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#34d399" stop-opacity="0.8" />
+                    <stop offset="50%" stop-color="#fbbf24" stop-opacity="0.6" />
+                    <stop offset="100%" stop-color="#059669" stop-opacity="0.3" />
                 </linearGradient>
 
-                <!-- Container Left Face Gradient -->
-                <linearGradient id="ctLeftFace" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#1d4ed8" />
-                    <stop offset="100%" stop-color="#1e3a8a" />
+                <!-- Golden Grain Ear Gradient -->
+                <linearGradient id="goldenGrain" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#d97706" />
+                    <stop offset="50%" stop-color="#f59e0b" />
+                    <stop offset="100%" stop-color="#fef08a" />
                 </linearGradient>
 
-                <!-- Container Right Face Gradient -->
-                <linearGradient id="ctRightFace" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#2563eb" />
-                    <stop offset="100%" stop-color="#1d4ed8" />
+                <!-- Fresh Produce Leaf Gradient -->
+                <linearGradient id="freshLeaf" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#6ee7b7" />
+                    <stop offset="50%" stop-color="#10b981" />
+                    <stop offset="100%" stop-color="#047857" />
                 </linearGradient>
 
-                <!-- Orbit Trace Gradient -->
-                <linearGradient id="ctTraceGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.2" />
-                    <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.8" />
-                    <stop offset="100%" stop-color="#60a5fa" stop-opacity="1" />
+                <!-- Food Cargo Container Top Face -->
+                <linearGradient id="cargoTopAgro" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#34d399" />
+                    <stop offset="100%" stop-color="#059669" />
                 </linearGradient>
 
-                <!-- Beacon Glow -->
-                <radialGradient id="ctBeaconGlow" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stop-color="#34d399" stop-opacity="1" />
-                    <stop offset="40%" stop-color="#10b981" stop-opacity="0.8" />
-                    <stop offset="100%" stop-color="#059669" stop-opacity="0" />
+                <!-- Food Cargo Container Left Face -->
+                <linearGradient id="cargoLeftAgro" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#064e3b" />
+                    <stop offset="100%" stop-color="#022c22" />
+                </linearGradient>
+
+                <!-- Food Cargo Container Right Face -->
+                <linearGradient id="cargoRightAgro" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#047857" />
+                    <stop offset="100%" stop-color="#065f46" />
+                </linearGradient>
+
+                <!-- Tracking Orbit Vector Gradient -->
+                <linearGradient id="agroTraceGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#10b981" stop-opacity="0.2" />
+                    <stop offset="50%" stop-color="#fbbf24" stop-opacity="0.8" />
+                    <stop offset="100%" stop-color="#fef08a" stop-opacity="1" />
+                </linearGradient>
+
+                <!-- Harvest Sun / Beacon Glow -->
+                <radialGradient id="harvestGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#fbbf24" stop-opacity="1" />
+                    <stop offset="50%" stop-color="#f59e0b" stop-opacity="0.8" />
+                    <stop offset="100%" stop-color="#b45309" stop-opacity="0" />
                 </radialGradient>
-
-                <!-- Border Stroke Glow -->
-                <linearGradient id="ctBorderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.6" />
-                    <stop offset="50%" stop-color="#6366f1" stop-opacity="0.4" />
-                    <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.2" />
-                </linearGradient>
             </defs>
 
             <!-- Outer Rounded Squircle Badge -->
-            <rect x="4" y="4" width="112" height="112" rx="28" fill="url(#ctBadgeGrad)" stroke="url(#ctBorderGrad)" stroke-width="2.5" />
+            <rect x="4" y="4" width="112" height="112" rx="28" fill="url(#agroBadgeGrad)" stroke="url(#agroBorderGrad)" stroke-width="2.5" />
 
-            <!-- Subtle Radar / Latitude Grid Arcs -->
-            <circle cx="60" cy="60" r="44" stroke="#38bdf8" stroke-opacity="0.12" stroke-width="1.5" stroke-dasharray="3 3" />
-            <circle cx="60" cy="60" r="32" stroke="#38bdf8" stroke-opacity="0.15" stroke-width="1" />
+            <!-- Circular Lat/Long Globe Grid -->
+            <circle cx="60" cy="60" r="45" stroke="#34d399" stroke-opacity="0.1" stroke-width="1.2" stroke-dasharray="3 3" />
+            <circle cx="60" cy="60" r="32" stroke="#fbbf24" stroke-opacity="0.12" stroke-width="1" />
 
-            <!-- Isometric 3D Cargo Container Box -->
+            <!-- Left Arc: Golden Ear of Rice / Grain Bulir Padi -->
+            <!-- Stem -->
+            <path d="M24 88C28 72 34 52 46 36" stroke="url(#goldenGrain)" stroke-width="2.2" stroke-linecap="round" />
+            <!-- Grain Grains (Bulir Padi Mas Hasil Bumi) -->
+            <path d="M27 82C23 78 26 73 31 75C34 76 34 81 27 82Z" fill="url(#goldenGrain)" />
+            <path d="M30 72C25 68 28 62 34 64C37 66 37 71 30 72Z" fill="url(#goldenGrain)" />
+            <path d="M34 61C29 57 32 51 38 53C41 55 41 60 34 61Z" fill="url(#goldenGrain)" />
+            <path d="M40 50C36 45 39 39 45 42C48 43 47 49 40 50Z" fill="url(#goldenGrain)" />
+            <path d="M46 39C43 33 48 29 52 32C55 35 53 40 46 39Z" fill="url(#goldenGrain)" />
+
+            <!-- Fresh Food Sprout Leaf (Daun Tunas Hijau Segar) -->
+            <path d="M25 86C20 82 18 72 24 66C29 62 35 68 31 77C29 81 26 84 25 86Z" fill="url(#freshLeaf)" opacity="0.9" />
+
+            <!-- Center: 3D Food Cargo Container (Kontainer Pangan Rantai Dingin / Lumbung) -->
             <!-- Top Face -->
-            <path d="M60 27L84 39L60 51L36 39L60 27Z" fill="url(#ctTopFace)" />
-            <!-- Container Top Corrugation Lines -->
-            <path d="M48 33L72 45M54 30L78 42M42 36L66 48" stroke="#bae6fd" stroke-width="1" stroke-linecap="round" stroke-opacity="0.6" />
+            <path d="M64 34L88 46L64 58L40 46L64 34Z" fill="url(#cargoTopAgro)" />
+            <!-- Container Rib Highlights -->
+            <path d="M52 40L76 52M58 37L82 49M46 43L70 55" stroke="#d1fae5" stroke-width="1.2" stroke-linecap="round" stroke-opacity="0.7" />
 
             <!-- Left Face -->
-            <path d="M36 39L60 51V79L36 67V39Z" fill="url(#ctLeftFace)" />
-            <!-- Left Face Corrugation Grooves -->
-            <path d="M42 45V70M48 48V73M54 51V76" stroke="#172554" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.5" />
+            <path d="M40 46L64 58V85L40 73V46Z" fill="url(#cargoLeftAgro)" />
+            <!-- Left Face Grooves -->
+            <path d="M46 51V76M52 54V79M58 57V82" stroke="#022c22" stroke-width="1.6" stroke-linecap="round" />
 
             <!-- Right Face -->
-            <path d="M60 51L84 39V67L60 79V51Z" fill="url(#ctRightFace)" />
-            <!-- Right Face Corrugation Grooves -->
-            <path d="M66 51V76M72 48V73M78 45V70" stroke="#1e3a8a" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.5" />
+            <path d="M64 58L88 46V73L64 85V58Z" fill="url(#cargoRightAgro)" />
+            <!-- Right Face Grooves -->
+            <path d="M70 57V82M76 54V79M82 51V76" stroke="#064e3b" stroke-width="1.6" stroke-linecap="round" />
 
-            <!-- Box Edge Highlights -->
-            <path d="M60 27L84 39M60 27L36 39M60 51V79" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.4" />
+            <!-- Container Edge Highlights -->
+            <path d="M64 34L88 46M64 34L40 46M64 58V85" stroke="#a7f3d0" stroke-width="1.2" stroke-opacity="0.5" />
 
-            <!-- Orbital Global Trace Arc (Encircling Vector) -->
-            <path d="M22 68C18 78 26 89 44 93C68 98 94 92 98 76C101 64 94 51 86 42" 
-                stroke="url(#ctTraceGrad)" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 2" />
+            <!-- Dynamic Global Agro-Trace Line (Lintasan Distribusi Pangan) -->
+            <path d="M26 82C32 94 56 100 78 95C96 90 102 78 100 64C98 52 92 42 86 36" 
+                stroke="url(#agroTraceGrad)" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="4 2" />
+
+            <!-- Secondary Flow Arc -->
+            <path d="M38 88C52 96 74 96 90 85" stroke="#34d399" stroke-width="2" stroke-linecap="round" />
+
+            <!-- Golden Beacon Sun Glow (Titik Koordinat Pangan) -->
+            <circle cx="86" cy="36" r="11" fill="url(#harvestGlow)" />
             
-            <!-- Secondary Forward Trace Line -->
-            <path d="M30 78C45 92 78 94 96 74" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" />
+            <!-- Luminous Waypoint Pin (Pusat Pelacakan Panen) -->
+            <circle cx="86" cy="36" r="5.5" fill="#f59e0b" stroke="#ffffff" stroke-width="2" />
+            <circle cx="86" cy="36" r="2" fill="#ffffff" />
 
-            <!-- Pulse Radar Wave at Beacon -->
-            <circle cx="86" cy="42" r="10" fill="url(#ctBeaconGlow)" />
-            
-            <!-- Active GPS Waypoint Pin (Luminous Emerald & White) -->
-            <circle cx="86" cy="42" r="5" fill="#10b981" stroke="#ffffff" stroke-width="2" />
-            <circle cx="86" cy="42" r="2" fill="#ffffff" />
-
-            <!-- Crosshair Target Ring around Beacon -->
-            <path d="M86 33V36M86 48V51M77 42H80M92 42H95" stroke="#34d399" stroke-width="1.5" stroke-linecap="round" />
+            <!-- Target Crosshair on Beacon -->
+            <path d="M86 26V30M86 42V46M76 36H80M92 36H96" stroke="#fef08a" stroke-width="1.6" stroke-linecap="round" />
         </svg>
     </div>
 
-    <!-- Optional Brand Typography -->
+    <!-- Brand Typography: Agro-Food Logistics Theme -->
     @if($withText)
     <div class="flex flex-col">
         <div class="flex items-center gap-1.5 leading-none">
             <span class="font-black text-xl tracking-tight {{ $textColor }} font-sans uppercase">
-                Cargo<span class="bg-gradient-to-r from-cyan-400 via-sky-300 to-blue-400 bg-clip-text text-transparent">Trace</span>
+                Cargo<span class="bg-gradient-to-r from-emerald-400 via-teal-300 to-amber-300 bg-clip-text text-transparent">Trace</span>
             </span>
-            <span class="text-[10px] px-1.5 py-0.5 rounded-md font-mono font-bold bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">
-                PRO
+            <span class="text-[9px] px-1.5 py-0.5 rounded-md font-mono font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
+                AGRO
             </span>
         </div>
-        <span class="text-[10px] text-slate-400 font-medium tracking-wide uppercase mt-1">
-            Global Visibility &bull; ETA Matrix
+        <span class="text-[10px] text-emerald-400/90 font-medium tracking-wide uppercase mt-1 flex items-center gap-1">
+            <i class="fa-solid fa-wheat-awn text-[10px] text-amber-400"></i> Logistik Pangan &bull; Hasil Bumi
         </span>
     </div>
     @endif
