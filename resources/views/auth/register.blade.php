@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full bg-slate-900">
+<html lang="en" class="min-h-full bg-slate-950">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,14 +8,19 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 </head>
-<body class="h-full flex items-center justify-center p-4 antialiased">
-    <div class="max-w-md w-full">
+<body class="min-h-screen flex flex-col items-center justify-center py-10 sm:py-14 px-4 sm:px-6 antialiased bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-black text-slate-100">
+    <div class="max-w-md w-full my-auto">
         <div class="text-center mb-6">
-            <div class="flex justify-center mb-3">
-                <x-application-logo size="lg" :withText="false" />
+            <div class="relative flex justify-center mb-4">
+                <div class="absolute -inset-6 bg-gradient-to-tr from-emerald-500/35 via-amber-400/25 to-teal-400/35 rounded-full blur-2xl opacity-90 pointer-events-none"></div>
+                <div class="relative p-2 transform hover:scale-105 transition-all duration-300">
+                    <x-application-logo size="xl" :withText="false" />
+                </div>
             </div>
             <h1 class="text-2xl font-black text-white tracking-tight uppercase">Create Account</h1>
-            <p class="text-xs text-slate-400 mt-1 font-medium">CargoTrace Logistics Tracking Portal</p>
+            <p class="text-xs text-emerald-300/85 mt-1 font-medium flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-wheat-awn text-amber-400 text-xs"></i> Registrasi Portal Logistik Pangan &amp; Hasil Bumi
+            </p>
         </div>
 
         <div class="bg-slate-800 border border-slate-700/80 rounded-2xl p-6 sm:p-8 shadow-2xl">
