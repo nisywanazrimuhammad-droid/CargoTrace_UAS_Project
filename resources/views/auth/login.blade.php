@@ -4,18 +4,21 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>CargoTrace - Sign In</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 </head>
 <body class="h-full flex items-center justify-center p-4 antialiased">
     <div class="max-w-md w-full">
         <!-- Logo & Title -->
-        <div class="text-center mb-8">
-            <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-500 mx-auto flex items-center justify-center text-white shadow-xl shadow-blue-500/20 mb-4">
-                <i class="fa-solid fa-ship text-2xl"></i>
+        <div class="text-center mb-6">
+            <div class="flex justify-center mb-3">
+                <x-application-logo size="xl" :withText="false" />
             </div>
-            <h1 class="text-2xl font-bold text-white tracking-tight">CargoTrace Visibility</h1>
-            <p class="text-sm text-slate-400 mt-1">UAS Web Programming 2 &bull; Enterprise Logistics System</p>
+            <h1 class="text-2xl font-black text-white tracking-tight uppercase">
+                Cargo<span class="bg-gradient-to-r from-cyan-400 via-sky-300 to-blue-400 bg-clip-text text-transparent">Trace</span>
+            </h1>
+            <p class="text-xs text-slate-400 mt-1 font-medium">Enterprise Shipment Visibility &bull; UAS Web Programming 2</p>
         </div>
 
         <!-- Card -->

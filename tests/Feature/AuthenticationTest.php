@@ -14,7 +14,7 @@ class AuthenticationTest extends TestCase
     {
         $response = $this->get('/login');
         $response->assertStatus(200);
-        $response->assertSee('CargoTrace Visibility');
+        $response->assertSee('Shipment Visibility');
     }
 
     public function test_user_can_authenticate_via_web(): void

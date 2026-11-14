@@ -6,6 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>{{ config('app.name', 'CargoTrace') }} - @yield('title', 'Shipment Visibility System')</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}">
 
     <!-- Tailwind CSS CDN for instant, zero-build execution -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -67,17 +68,8 @@
                 <div class="flex justify-between h-16">
                     <div class="flex items-center space-x-6">
                         <!-- Brand -->
-                        <a href="{{ route('dashboard') }}" class="flex items-center space-x-3 group">
-                            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-blue-500/20 group-hover:scale-105 transition-transform">
-                                <i class="fa-solid fa-ship text-lg"></i>
-                            </div>
-                            <div class="flex flex-col">
-                                <span class="font-bold text-lg tracking-tight text-white flex items-center gap-1.5">
-                                    CargoTrace
-                                    <span class="text-xs px-1.5 py-0.5 rounded font-mono font-medium bg-blue-500/20 text-blue-300 border border-blue-500/30">UAS</span>
-                                </span>
-                                <span class="text-[10px] text-slate-400 font-medium">Shipment Visibility & Analytics</span>
-                            </div>
+                        <a href="{{ route('dashboard') }}" class="flex items-center group">
+                            <x-application-logo size="md" :withText="true" textColor="text-white" />
                         </a>
 
                         <!-- Navigation Links -->

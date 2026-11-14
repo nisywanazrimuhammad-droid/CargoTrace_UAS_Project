@@ -4,17 +4,18 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>CargoTrace - Register</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 </head>
 <body class="h-full flex items-center justify-center p-4 antialiased">
     <div class="max-w-md w-full">
         <div class="text-center mb-6">
-            <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-500 mx-auto flex items-center justify-center text-white shadow-xl shadow-blue-500/20 mb-3">
-                <i class="fa-solid fa-ship text-xl"></i>
+            <div class="flex justify-center mb-3">
+                <x-application-logo size="lg" :withText="false" />
             </div>
-            <h1 class="text-2xl font-bold text-white tracking-tight">Create Account</h1>
-            <p class="text-xs text-slate-400 mt-1">CargoTrace Logistics Tracking Portal</p>
+            <h1 class="text-2xl font-black text-white tracking-tight uppercase">Create Account</h1>
+            <p class="text-xs text-slate-400 mt-1 font-medium">CargoTrace Logistics Tracking Portal</p>
         </div>
 
         <div class="bg-slate-800 border border-slate-700/80 rounded-2xl p-6 sm:p-8 shadow-2xl">
