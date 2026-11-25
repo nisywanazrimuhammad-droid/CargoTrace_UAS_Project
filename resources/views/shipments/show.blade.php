@@ -169,8 +169,13 @@
                     </span>
                     @endif
                 </div>
-                <div class="text-[11px] text-slate-400">
-                    <i class="fa-solid fa-circle-info mr-1"></i> Klik marker untuk detail status, waktu &amp; lokasi
+                <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                    <span class="inline-flex items-center gap-1 font-medium text-slate-700 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+                        <i class="fa-solid fa-arrows-left-right text-sky-500"></i> Touchpad: Geser 2 jari ke kiri/kanan untuk geser peta
+                    </span>
+                    <span class="text-slate-400 hidden sm:inline">
+                        <i class="fa-solid fa-circle-info mr-1"></i> Klik marker untuk detail
+                    </span>
                 </div>
             </div>
         </div>
@@ -810,6 +815,64 @@
         }
     }
 
+    /**
+     * Touchpad Navigation Handler:
+     * - Allows natural two-finger swipe horizontally (left & right) and vertically to pan the map
+     * - Cancels browser back/forward swipe gesture
+     * - Supports pinch-to-zoom gesture on laptop touchpads (wheel event with ctrlKey=true)
+     */
+    function attachTouchpadPanHandler(map, containerId) {
+        const container = document.getElementById(containerId);
+        if (!container || !map) return;
+
+        // Disable default scrollWheelZoom so 2-finger scroll doesn't zoom erratically
+        map.scrollWheelZoom.disable();
+
+        let panX = 0;
+        let panY = 0;
+        let rafId = null;
+
+        container.addEventListener('wheel', function (e) {
+            // Touchpad pinch-to-zoom or Ctrl + Scroll
+            if (e.ctrlKey) {
+                e.preventDefault();
+                const currentZoom = map.getZoom();
+                const delta = -e.deltaY * 0.005;
+                const targetZoom = Math.min(Math.max(currentZoom + delta, map.getMinZoom()), map.getMaxZoom());
+                map.setZoom(targetZoom);
+                return;
+            }
+
+            // Touchpad two-finger pan (deltaX = horizontal, deltaY = vertical)
+            let dx = e.deltaX;
+            let dy = e.deltaY;
+
+            if (e.deltaMode === 1) { // Line mode (Firefox)
+                dx *= 30;
+                dy *= 30;
+            } else if (e.deltaMode === 2) { // Page mode
+                dx *= 300;
+                dy *= 300;
+            }
+
+            if (Math.abs(dx) > 0 || Math.abs(dy) > 0) {
+                // Prevent browser back/forward swipe navigation and window scroll
+                e.preventDefault();
+                panX += dx;
+                panY += dy;
+
+                if (!rafId) {
+                    rafId = requestAnimationFrame(function () {
+                        map.panBy([panX, panY], { animate: false });
+                        panX = 0;
+                        panY = 0;
+                        rafId = null;
+                    });
+                }
+            }
+        }, { passive: false });
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         const origin = {
             id: {{ $shipment->origin_id }},
@@ -871,6 +934,8 @@
             zoom: 4,
             minZoom: 2,
             maxZoom: 18,
+            zoomSnap: 0.25,
+            zoomDelta: 0.5,
             worldCopyJump: true,
             layers: [satelliteLatin]
         });
@@ -888,6 +953,9 @@
         osmLayer.on('tileerror', function() {
             showTileError('Peringatan: Gagal memuat beberapa tile OpenStreetMap.');
         });
+
+        // Enable laptop touchpad 2-finger panning (left/right/up/down) and smooth pinch-to-zoom
+        attachTouchpadPanHandler(shipmentMap, 'shipmentMap');
 
         const latLngs = [];
 

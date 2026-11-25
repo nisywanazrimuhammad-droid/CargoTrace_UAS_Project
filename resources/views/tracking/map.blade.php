@@ -50,6 +50,24 @@
             <span id="mapStatusText">Memuat koordinat rute...</span>
         </div>
     </div>
+
+    <!-- Clean Touchpad & Navigation Guidance Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-500">
+        <div class="flex flex-wrap items-center gap-3">
+            <span class="inline-flex items-center gap-1.5 font-medium text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
+                <i class="fa-solid fa-arrows-left-right text-sky-500"></i> Touchpad: Geser 2 jari ke kiri/kanan untuk geser peta
+            </span>
+            <span class="inline-flex items-center gap-1.5 text-slate-500 hidden sm:inline-flex">
+                <i class="fa-solid fa-up-down-left-right text-slate-400"></i> Navigasi bebas 360&deg;
+            </span>
+            <span class="inline-flex items-center gap-1.5 text-slate-500 hidden md:inline-flex">
+                <i class="fa-solid fa-magnifying-glass-plus text-emerald-500"></i> Cubit (Pinch) atau Ctrl + Scroll untuk Zoom
+            </span>
+        </div>
+        <div class="text-[11px] text-slate-400">
+            <i class="fa-solid fa-hand-pointer mr-1"></i> Klik &amp; drag mouse juga aktif
+        </div>
+    </div>
 </div>
 @endsection
 
@@ -107,6 +125,8 @@
             zoom: 2,
             minZoom: 2,
             maxZoom: 18,
+            zoomSnap: 0.25,
+            zoomDelta: 0.5,
             worldCopyJump: true,
             layers: [satelliteLatin] // Default active layer
         });
@@ -129,6 +149,9 @@
         activeRouteLayer = L.layerGroup().addTo(globalMap);
         allFleetMarkers = L.layerGroup().addTo(globalMap);
 
+        // Enable laptop touchpad 2-finger panning (left/right/up/down) and smooth pinch-to-zoom
+        attachTouchpadPanHandler(globalMap, 'globalMap');
+
         // Initial Load
         const initialShipmentId = document.getElementById('shipmentSelector').value;
         if (initialShipmentId) {
@@ -136,6 +159,64 @@
         } else {
             loadAllFleetMarkers();
         }
+    }
+
+    /**
+     * Touchpad Navigation Handler:
+     * - Allows natural two-finger swipe horizontally (left & right) and vertically to pan the map
+     * - Cancels browser back/forward gesture on horizontal swipe
+     * - Supports pinch-to-zoom gesture on laptop touchpads (wheel event with ctrlKey=true)
+     */
+    function attachTouchpadPanHandler(map, containerId) {
+        const container = document.getElementById(containerId);
+        if (!container || !map) return;
+
+        // Disable default scrollWheelZoom so 2-finger scroll doesn't zoom erratically
+        map.scrollWheelZoom.disable();
+
+        let panX = 0;
+        let panY = 0;
+        let rafId = null;
+
+        container.addEventListener('wheel', function (e) {
+            // Touchpad pinch-to-zoom or Ctrl + Scroll
+            if (e.ctrlKey) {
+                e.preventDefault();
+                const currentZoom = map.getZoom();
+                const delta = -e.deltaY * 0.005;
+                const targetZoom = Math.min(Math.max(currentZoom + delta, map.getMinZoom()), map.getMaxZoom());
+                map.setZoom(targetZoom);
+                return;
+            }
+
+            // Touchpad two-finger pan (deltaX = horizontal, deltaY = vertical)
+            let dx = e.deltaX;
+            let dy = e.deltaY;
+
+            if (e.deltaMode === 1) { // Line mode (Firefox)
+                dx *= 30;
+                dy *= 30;
+            } else if (e.deltaMode === 2) { // Page mode
+                dx *= 300;
+                dy *= 300;
+            }
+
+            if (Math.abs(dx) > 0 || Math.abs(dy) > 0) {
+                // Prevent browser back/forward swipe navigation and window scroll
+                e.preventDefault();
+                panX += dx;
+                panY += dy;
+
+                if (!rafId) {
+                    rafId = requestAnimationFrame(function () {
+                        map.panBy([panX, panY], { animate: false });
+                        panX = 0;
+                        panY = 0;
+                        rafId = null;
+                    });
+                }
+            }
+        }, { passive: false });
     }
 
     function showStatusBadge(message, autoHideMs = null) {
