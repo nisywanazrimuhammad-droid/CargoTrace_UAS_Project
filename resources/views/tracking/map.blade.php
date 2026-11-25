@@ -41,8 +41,28 @@
     </div>
 
     <!-- Clean Map Container (Without Workbench / Clutter) -->
-    <div class="relative w-full rounded-2xl border border-slate-200 overflow-hidden shadow-sm bg-slate-900">
+    <div class="relative w-full rounded-2xl border border-slate-200 overflow-hidden shadow-sm bg-slate-900 group">
         <div id="globalMap" class="w-full h-[620px] sm:h-[680px] z-10"></div>
+
+        <!-- Touchpad Navigation & Quick Zoom Floating Bar (Top Right) -->
+        <div class="absolute top-4 right-4 z-20 flex items-center gap-1.5 pointer-events-auto">
+            <!-- Touchpad Mode Toggle (Pan 360° vs Zoom) -->
+            <button type="button" onclick="toggleGlobalTouchMode()" id="btnGlobalTouchMode" title="Klik untuk beralih antara Mode Geser 360° dan Mode Zoom Touchpad"
+                class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-sky-300 border border-slate-700/80 shadow-lg backdrop-blur-md transition-all flex items-center gap-1.5">
+                <i id="iconGlobalTouchMode" class="fa-solid fa-arrows-up-down-left-right text-sky-400"></i>
+                <span id="textGlobalTouchMode">Touchpad: Geser 360&deg;</span>
+            </button>
+
+            <!-- Quick Zoom Buttons -->
+            <button type="button" onclick="zoomInGlobalMap()" title="Perbesar Peta (+)"
+                class="w-8 h-8 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-white font-bold border border-slate-700/80 shadow-lg backdrop-blur-md transition flex items-center justify-center text-xs">
+                <i class="fa-solid fa-plus"></i>
+            </button>
+            <button type="button" onclick="zoomOutGlobalMap()" title="Perkecil Peta (-)"
+                class="w-8 h-8 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-white font-bold border border-slate-700/80 shadow-lg backdrop-blur-md transition flex items-center justify-center text-xs">
+                <i class="fa-solid fa-minus"></i>
+            </button>
+        </div>
 
         <!-- Non-intrusive Loading / Feedback Badge -->
         <div id="mapStatusBadge" class="hidden absolute top-4 left-14 z-20 bg-slate-900/85 backdrop-blur-md border border-slate-700 text-white text-xs px-3 py-1.5 rounded-xl shadow-lg flex items-center gap-2 pointer-events-none">
@@ -55,10 +75,10 @@
     <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-500">
         <div class="flex flex-wrap items-center gap-2">
             <span class="inline-flex items-center gap-1.5 font-medium text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
-                <i class="fa-solid fa-arrows-left-right text-sky-500"></i> Touchpad: Geser 2 jari ke kiri/kanan untuk geser peta
+                <i class="fa-solid fa-arrows-up-down-left-right text-sky-500"></i> Touchpad: Geser 2 jari (atas/bawah/kiri/kanan) untuk geser peta
             </span>
             <span class="inline-flex items-center gap-1.5 font-medium text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
-                <i class="fa-solid fa-magnifying-glass-plus text-emerald-600"></i> Touchpad: Geser 2 jari ke atas/bawah atau cubit untuk perbesar/perkecil
+                <i class="fa-solid fa-magnifying-glass-plus text-emerald-600"></i> Cubit (Pinch) atau klik tombol Mode Zoom untuk perbesar/perkecil
             </span>
         </div>
         <div class="text-[11px] text-slate-400">
@@ -140,8 +160,8 @@
         activeRouteLayer = L.layerGroup().addTo(globalMap);
         allFleetMarkers = L.layerGroup().addTo(globalMap);
 
-        // Enable laptop touchpad 2-finger panning (left/right) and zoom (up/down & pinch)
-        attachTouchpadNavigation(globalMap, 'globalMap');
+        // Enable laptop touchpad 2-finger panning (360° pan) and zoom (pinch / mode toggle / Ctrl)
+        attachTouchpadNavigation(globalMap, 'globalMap', () => isGlobalTouchZoomMode);
 
         // Initial Load
         const initialShipmentId = document.getElementById('shipmentSelector').value;
@@ -152,13 +172,42 @@
         }
     }
 
+    let isGlobalTouchZoomMode = false;
+
+    function toggleGlobalTouchMode() {
+        isGlobalTouchZoomMode = !isGlobalTouchZoomMode;
+        const btn = document.getElementById('btnGlobalTouchMode');
+        const icon = document.getElementById('iconGlobalTouchMode');
+        const text = document.getElementById('textGlobalTouchMode');
+
+        if (isGlobalTouchZoomMode) {
+            btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-950/90 hover:bg-emerald-900 text-emerald-300 border border-emerald-500/80 shadow-lg backdrop-blur-md transition-all flex items-center gap-1.5';
+            icon.className = 'fa-solid fa-magnifying-glass-plus text-emerald-400';
+            text.innerHTML = 'Touchpad: Mode Zoom (+/-)';
+            showStatusBadge('Mode Zoom Aktif: Geser 2 jari ke atas untuk perbesar, ke bawah untuk perkecil.', 3000);
+        } else {
+            btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-sky-300 border border-slate-700/80 shadow-lg backdrop-blur-md transition-all flex items-center gap-1.5';
+            icon.className = 'fa-solid fa-arrows-up-down-left-right text-sky-400';
+            text.innerHTML = 'Touchpad: Geser 360&deg;';
+            showStatusBadge('Mode Geser Aktif: Geser 2 jari (atas/bawah/kiri/kanan) untuk menggeser peta.', 3000);
+        }
+    }
+
+    function zoomInGlobalMap() {
+        if (globalMap) globalMap.zoomIn(1);
+    }
+
+    function zoomOutGlobalMap() {
+        if (globalMap) globalMap.zoomOut(1);
+    }
+
     /**
      * Touchpad Navigation Handler:
-     * - Geser ke kiri & kanan: 2-finger horizontal swipe pans the map smoothly
-     * - Perbesar & perkecil: 2-finger vertical scroll or pinch zooms in/out towards cursor
+     * - Geser 360°: Geser 2 jari ke atas/bawah/kiri/kanan untuk menjelajah peta secara bebas
+     * - Perbesar & perkecil: Cubit 2 jari (Pinch), atau aktifkan Mode Zoom, atau tahan tombol Ctrl
      * - Cancels browser back/forward swipe gesture
      */
-    function attachTouchpadNavigation(map, containerId) {
+    function attachTouchpadNavigation(map, containerId, getIsZoomMode) {
         const container = document.getElementById(containerId);
         if (!container || !map) return;
 
@@ -166,6 +215,7 @@
         map.scrollWheelZoom.disable();
 
         let panX = 0;
+        let panY = 0;
         let panRafId = null;
         let zoomAccumulator = 0;
         let zoomTimeout = null;
@@ -173,14 +223,30 @@
         container.addEventListener('wheel', function (e) {
             e.preventDefault();
 
-            // A. Pinch-to-zoom on touchpad (e.ctrlKey === true)
-            if (e.ctrlKey) {
-                const zoomFactor = -e.deltaY * 0.01;
-                const newZoom = Math.min(Math.max(map.getZoom() + zoomFactor, map.getMinZoom()), map.getMaxZoom());
-                map.setZoom(newZoom);
+            const isZoomActive = e.ctrlKey || (typeof getIsZoomMode === 'function' && getIsZoomMode());
+
+            // A. Zoom Mode: Pinch-to-zoom on touchpad, Ctrl + Scroll, or when Zoom Mode is toggled
+            if (isZoomActive) {
+                const mousePoint = map.mouseEventToContainerPoint(e);
+                const latlng = map.containerPointToLatLng(mousePoint);
+
+                zoomAccumulator += e.deltaY;
+
+                if (Math.abs(zoomAccumulator) >= 20) {
+                    const step = zoomAccumulator < 0 ? 0.5 : -0.5;
+                    const newZoom = Math.min(Math.max(map.getZoom() + step, map.getMinZoom()), map.getMaxZoom());
+                    map.setZoomAround(latlng, newZoom);
+                    zoomAccumulator = 0;
+                }
+
+                clearTimeout(zoomTimeout);
+                zoomTimeout = setTimeout(function () {
+                    zoomAccumulator = 0;
+                }, 200);
                 return;
             }
 
+            // B. Default 360° Pan: Two-finger swipe in ANY direction (atas, bawah, kiri, kanan)
             let dx = e.deltaX;
             let dy = e.deltaY;
 
@@ -192,42 +258,18 @@
                 dy *= 300;
             }
 
-            const absX = Math.abs(dx);
-            const absY = Math.abs(dy);
-
-            // B. Horizontal Touchpad Swipe -> Geser Peta ke Kiri / Kanan
-            if (absX > absY * 0.7 && absX > 2) {
+            if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
                 panX += dx;
+                panY += dy;
+
                 if (!panRafId) {
                     panRafId = requestAnimationFrame(function () {
-                        map.panBy([panX, 0], { animate: false });
+                        map.panBy([panX, panY], { animate: false });
                         panX = 0;
+                        panY = 0;
                         panRafId = null;
                     });
                 }
-            }
-            // C. Vertical Touchpad Scroll -> Perbesar & Perkecil Peta (Zoom In / Out)
-            else if (absY > 2) {
-                zoomAccumulator += dy;
-
-                if (Math.abs(zoomAccumulator) >= 28) {
-                    const mousePoint = map.mouseEventToContainerPoint(e);
-                    const latlng = map.containerPointToLatLng(mousePoint);
-
-                    if (zoomAccumulator < 0) {
-                        // Scroll up -> Perbesar (Zoom In towards cursor)
-                        map.setZoomAround(latlng, Math.min(map.getZoom() + 0.5, map.getMaxZoom()));
-                    } else {
-                        // Scroll down -> Perkecil (Zoom Out from cursor)
-                        map.setZoomAround(latlng, Math.max(map.getZoom() - 0.5, map.getMinZoom()));
-                    }
-                    zoomAccumulator = 0;
-                }
-
-                clearTimeout(zoomTimeout);
-                zoomTimeout = setTimeout(function () {
-                    zoomAccumulator = 0;
-                }, 200);
             }
         }, { passive: false });
     }
