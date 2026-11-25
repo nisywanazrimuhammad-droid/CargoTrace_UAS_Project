@@ -43,24 +43,24 @@ Route::middleware('auth')->group(function () {
     Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
 
-    // Shipments (All roles can view, scoped by policy / query)
-    Route::get('/shipments', [ShipmentController::class, 'index'])->name('shipments.index');
-    Route::get('/shipments/{id}', [ShipmentController::class, 'show'])->name('shipments.show');
-
-    // Regional Port & Hub Intelligence (Inspect facilities, commodities & live weather)
-    Route::get('/locations/{id}/details', [LocationController::class, 'details'])->name('locations.details');
-
-    // Operational Shipment Management (Admin & Operator)
+    // Operational Shipment Management (Admin & Operator - Must be registered before /shipments/{id})
     Route::middleware('role:admin,operator')->group(function () {
         Route::get('/shipments/create', [ShipmentController::class, 'create'])->name('shipments.create');
         Route::post('/shipments', [ShipmentController::class, 'store'])->name('shipments.store');
-        Route::get('/shipments/{id}/edit', [ShipmentController::class, 'edit'])->name('shipments.edit');
-        Route::put('/shipments/{id}', [ShipmentController::class, 'update'])->name('shipments.update');
-        Route::post('/shipments/{id}/transition', [ShipmentController::class, 'transition'])->name('shipments.transition');
-        Route::post('/shipments/{id}/tracking', [TrackingController::class, 'store'])->name('tracking.store');
-        Route::patch('/exceptions/{id}', [ExceptionController::class, 'update'])->name('exceptions.update');
+        Route::get('/shipments/{id}/edit', [ShipmentController::class, 'edit'])->whereNumber('id')->name('shipments.edit');
+        Route::put('/shipments/{id}', [ShipmentController::class, 'update'])->whereNumber('id')->name('shipments.update');
+        Route::post('/shipments/{id}/transition', [ShipmentController::class, 'transition'])->whereNumber('id')->name('shipments.transition');
+        Route::post('/shipments/{id}/tracking', [TrackingController::class, 'store'])->whereNumber('id')->name('tracking.store');
+        Route::patch('/exceptions/{id}', [ExceptionController::class, 'update'])->whereNumber('id')->name('exceptions.update');
         Route::post('/settings/scenario', [SettingController::class, 'updateScenario'])->name('settings.scenario');
     });
+
+    // Shipments (All roles can view, scoped by policy / query)
+    Route::get('/shipments', [ShipmentController::class, 'index'])->name('shipments.index');
+    Route::get('/shipments/{id}', [ShipmentController::class, 'show'])->whereNumber('id')->name('shipments.show');
+
+    // Regional Port & Hub Intelligence (Inspect facilities, commodities & live weather)
+    Route::get('/locations/{id}/details', [LocationController::class, 'details'])->name('locations.details');
 
     // Exceptions reporting (Customer can report on own shipment, Admin & Operator on any)
     Route::post('/shipments/{id}/exceptions', [ExceptionController::class, 'store'])->name('exceptions.store');
