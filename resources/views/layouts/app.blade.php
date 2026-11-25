@@ -106,6 +106,9 @@
                             <a href="{{ route('shipments.index') }}" class="px-3 py-2 rounded-lg text-sm font-medium transition {{ request()->routeIs('shipments.*') ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
                                 <i class="fa-solid fa-boxes-stacked mr-1.5 text-xs"></i> Shipments
                             </a>
+                            <a href="{{ route('tracking.map') }}" class="px-3 py-2 rounded-lg text-sm font-medium transition {{ request()->routeIs('tracking.map') ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                                <i class="fa-solid fa-earth-americas mr-1.5 text-xs text-sky-400"></i> Global Map
+                            </a>
 
                             @if(auth()->user()->isAdmin())
                             <a href="{{ route('carriers.index') }}" class="px-3 py-2 rounded-lg text-sm font-medium transition {{ request()->routeIs('carriers.*') ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">

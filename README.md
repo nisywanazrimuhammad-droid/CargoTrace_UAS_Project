@@ -277,14 +277,43 @@ php artisan key:generate
 # DB_USERNAME=root
 # DB_PASSWORD=
 
-# 5. Run Migrations & Seeders
+# 5. External API Configuration in .env
+# WEATHER_PROVIDER=open-meteo
+# WEATHER_API_URL=https://api.open-meteo.com/v1/forecast
+# WEATHER_TIMEOUT=5
+# OPENWEATHER_API_KEY=
+# GEOCODING_PROVIDER=nominatim
+# GEOCODING_API_URL=https://nominatim.openstreetmap.org
+# GEOCODING_USER_AGENT=CargoTrace-MaritimePlatform/1.0
+# GEOCODING_TIMEOUT=5
+
+# 6. Run Migrations & Seeders
 php artisan migrate:fresh --seed
 
-# 6. Start the Application Server
+# 7. Start the Application Server
 php artisan serve
 ```
 
 Access the application in your browser at: **`http://localhost:8000`** (or `http://cargotrace.test` if running on Laragon).
+
+### External API Environment Configuration (.env)
+CargoTrace integrates Open-Meteo / OpenWeatherMap for operational maritime weather and OpenStreetMap Nominatim for geocoding services via Laravel HTTP Client with timeout, retries, and graceful fallback:
+
+```env
+# Maritime Weather Service
+WEATHER_PROVIDER=open-meteo
+WEATHER_API_URL=https://api.open-meteo.com/v1/forecast
+WEATHER_TIMEOUT=5
+OPENWEATHER_API_KEY=
+
+# Geocoding Service (OpenStreetMap Nominatim)
+GEOCODING_PROVIDER=nominatim
+GEOCODING_API_URL=https://nominatim.openstreetmap.org
+GEOCODING_USER_AGENT=CargoTrace-MaritimePlatform/1.0
+GEOCODING_TIMEOUT=5
+```
+> [!NOTE]
+> Weather data is provided strictly as supplementary operational awareness for port and transit locations. It is never deterministic proof of automated delay predictions.
 
 ---
 
@@ -382,6 +411,43 @@ For the UAS Code Ownership Interview:
 2. **How does FSM prevent invalid transitions?** The `Shipment::ALLOWED_TRANSITIONS` lookup table dictates valid targets for every state. The `ShipmentService::transitionStatus` method validates this and throws `InvalidStatusTransitionException`, which renders HTTP 422 for APIs.
 3. **How does the Leaflet.js map draw the route?** Blade passes the origin, destination, and all waypoints from `tracking_events` into JavaScript as coordinate arrays, drawing customized markers and a styled polyline dynamically with `map.fitBounds()`.
 4. **External API Resilience**: Handled in `ExternalApiService` using Laravel `Http::timeout(5)->retry(2, 200)` with fallback values if network calls fail.
+
+---
+
+## 🗺️ 11. Geospatial Map Architecture & Tile Provider Attribution
+
+CargoTrace implements an interactive, full-scope earth map powered by **Leaflet.js**, **Blade Templates**, **Tailwind CSS**, and **Vanilla JavaScript + Fetch API** without bulky frontend frameworks.
+
+### Global Earth Scope & Navigation
+- **Map Boundaries**: Full Earth coverage (`minZoom: 2`, `maxZoom: 18`, `worldCopyJump: true`).
+- **Initial View**: Wide global perspective centered at `[20, 15]` with zoom `2`.
+- **Auto-Focus (`fitBounds`)**: Automatically frames active intercontinental voyage corridors upon selecting a shipment.
+- **Clean Interface**: Focused map UI without workbench clutter or distracting floating instructional boxes.
+- **Layer Control**: Standard Leaflet `L.control.layers` allowing seamless switching between high-resolution Satellite and OpenStreetMap.
+
+### Map Tile Layers & Attribution Compliance
+In strict adherence to the terms of service of each tile provider, CargoTrace displays the official attributions:
+
+1. **Esri World Imagery (Satellite Basemap)**:
+   - **Endpoint**: `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}`
+   - **Attribution**: *Tiles © Esri — Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community*
+2. **Esri World Boundaries and Places (Latin Alphabet Labels)**:
+   - **Endpoint**: `https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}`
+   - **Attribution**: *Labels © Esri*
+   - **Purpose**: Combined with Esri World Imagery via `L.layerGroup` to ensure all countries, capital cities, and maritime waterways across the globe are labeled in clear English/Latin alphabet, preventing foreign non-Latin scripts.
+3. **OpenStreetMap**:
+   - **Endpoint**: `https://tile.openstreetmap.org/{z}/{x}/{y}.png`
+   - **Attribution**: *© OpenStreetMap contributors* (Open Data Commons Open Database License - ODbL).
+4. **Leaflet.js**:
+   - Open-source JavaScript library for mobile-friendly interactive maps under the BSD 2-Clause License.
+
+### Chronological Markers & Visual Distinction
+- 🟢 **Origin**: Emerald Anchor with port UN/LOCODE, ETD, and location description.
+- 🏁 **Destination**: Royal Indigo / Checkered Flag with ETA and terminal details.
+- 🔵 **Normal Tracking Waypoints**: Blue coordinate markers with timestamp and status.
+- 🔴 **Exception Waypoints**: Rose warning indicators highlighting operational incidents.
+- 🚢 **Live Vessel Position**: Amber pulsing cargo vessel with carrier info and live GPS coordinates.
+- 🛡️ **Server-Side Authorization**: Strict RBAC enforced on all JSON route endpoints. Customers accessing unauthorized shipment routes receive `HTTP 403 Forbidden`.
 
 ---
 

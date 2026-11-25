@@ -58,6 +58,11 @@ Route::middleware('auth')->group(function () {
     // Shipments (All roles can view, scoped by policy / query)
     Route::get('/shipments', [ShipmentController::class, 'index'])->name('shipments.index');
     Route::get('/shipments/{id}', [ShipmentController::class, 'show'])->whereNumber('id')->name('shipments.show');
+    Route::get('/shipments/{id}/route-data', [ShipmentController::class, 'routeData'])->whereNumber('id')->name('shipments.route-data');
+
+    // Global Tracking Map (Pure Leaflet Satelit & OSM GIS)
+    Route::get('/tracking/map', [TrackingController::class, 'globalMap'])->name('tracking.map');
+    Route::get('/tracking/map/data', [TrackingController::class, 'globalMapData'])->name('tracking.map.data');
 
     // Regional Port & Hub Intelligence (Inspect facilities, commodities & live weather)
     Route::get('/locations/{id}/details', [LocationController::class, 'details'])->name('locations.details');

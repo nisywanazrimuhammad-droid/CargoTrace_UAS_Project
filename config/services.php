@@ -35,4 +35,25 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | External Logistics Geospatial & Weather APIs (UAS Web Programming 2)
+    |--------------------------------------------------------------------------
+    | Configured for Open-Meteo Maritime Weather and Nominatim Geocoding.
+    | Handles timeout, fallback, and zero hardcoded secrets.
+    */
+    'weather' => [
+        'provider' => env('WEATHER_PROVIDER', 'open-meteo'),
+        'url' => env('WEATHER_API_URL', 'https://api.open-meteo.com/v1/forecast'),
+        'timeout' => (int) env('WEATHER_TIMEOUT', 5),
+        'key' => env('OPENWEATHER_API_KEY'),
+    ],
+
+    'geocoding' => [
+        'provider' => env('GEOCODING_PROVIDER', 'nominatim'),
+        'url' => env('GEOCODING_API_URL', 'https://nominatim.openstreetmap.org/search'),
+        'user_agent' => env('GEOCODING_USER_AGENT', 'CargoTrace-UAS-App/1.0 (contact: info@cargotrace.edu)'),
+        'timeout' => (int) env('GEOCODING_TIMEOUT', 5),
+    ],
+
 ];

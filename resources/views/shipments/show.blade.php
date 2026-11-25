@@ -114,32 +114,21 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3 px-1">
                 <div>
                     <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
-                        <i class="fa-solid fa-map-location-dot text-blue-600"></i> Interactive Maritime Corridor GIS Map
+                        <i class="fa-solid fa-map-location-dot text-blue-600"></i> Peta Pelacakan Rute Maritim
                         @if($shipment->destination->code === 'GBLIV')
                         <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
                             <i class="fa-solid fa-anchor mr-1"></i> Liverpool Maritime UK
                         </span>
                         @endif
                     </h3>
-                    <p class="text-xs text-slate-500">Pemantauan Alur Pelayaran, Titik Koordinat GPS &amp; Eksplorasi Wilayah Maritim</p>
+                    <p class="text-xs text-slate-500">Rute pelayaran {{ $shipment->origin->city }} &rarr; {{ $shipment->destination->city }} &bull; {{ $shipment->shipment_number }}</p>
                 </div>
 
-                <!-- Basemap Controls & Quick Actions -->
-                <div class="flex flex-wrap items-center gap-1.5">
-                    <div class="bg-slate-100 p-1 rounded-xl flex items-center gap-1 border border-slate-200 text-xs">
-                        <button type="button" onclick="setTileMode('dark')" id="btnTileDark"
-                            class="px-2.5 py-1 rounded-lg font-medium transition text-white bg-slate-800 shadow-sm">
-                            <i class="fa-solid fa-moon mr-1"></i> Dark Ops
-                        </button>
-                        <button type="button" onclick="setTileMode('satellite')" id="btnTileSat"
-                            class="px-2.5 py-1 rounded-lg font-medium transition text-slate-600 hover:text-slate-900">
-                            <i class="fa-solid fa-satellite mr-1"></i> Satelit
-                        </button>
-                        <button type="button" onclick="setTileMode('street')" id="btnTileStreet"
-                            class="px-2.5 py-1 rounded-lg font-medium transition text-slate-600 hover:text-slate-900">
-                            <i class="fa-solid fa-map mr-1"></i> Street
-                        </button>
-                    </div>
+                <div class="flex items-center gap-2">
+                    <a href="{{ route('tracking.map', ['shipment_id' => $shipment->id]) }}"
+                        class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 transition flex items-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-earth-americas text-sky-600"></i> Buka di Peta Global
+                    </a>
 
                     <button type="button" onclick="openRegionDrawer({{ $shipment->destination_id }})" 
                         class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition flex items-center gap-1.5">
@@ -148,85 +137,18 @@
                 </div>
             </div>
 
-            <!-- Professional ECDIS Maritime GPS Telemetry Bar (Cockpit HUD) -->
-            <div class="bg-slate-950 text-slate-200 border-x border-t border-slate-800 rounded-t-2xl px-3 py-2.5 sm:px-4 sm:py-3 flex flex-wrap items-center justify-between gap-2 text-xs font-mono select-none shadow-md">
-                <div class="flex flex-wrap items-center gap-3">
-                    <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-950/90 border border-emerald-500/50 text-emerald-400 text-[11px] font-bold shadow-inner">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                        <i class="fa-solid fa-satellite"></i> DGPS LOCK [WGS-84]
-                    </div>
-                    <div class="flex items-center gap-1.5 text-slate-300 bg-slate-900/80 px-2.5 py-1 rounded-lg border border-slate-800">
-                        <span class="text-slate-500 text-[10px] uppercase font-bold tracking-wider">GPS POS:</span>
-                        <span id="gpsLiveCoords" class="font-bold text-amber-300">
-                            {{ sprintf("%02d°%02d'N", abs($shipment->destination->latitude), (abs($shipment->destination->latitude) - floor(abs($shipment->destination->latitude))) * 60) }}
-                        </span>
-                    </div>
-                    <div class="hidden md:flex items-center gap-1.5 text-slate-300 bg-slate-900/80 px-2 py-1 rounded-lg border border-slate-800">
-                        <span class="text-slate-500 text-[10px] uppercase font-bold">SOG:</span>
-                        <span class="font-bold text-sky-300">18.5 Knots</span>
-                    </div>
-                    <div class="hidden md:flex items-center gap-1.5 text-slate-300 bg-slate-900/80 px-2 py-1 rounded-lg border border-slate-800">
-                        <span class="text-slate-500 text-[10px] uppercase font-bold">COG:</span>
-                        <span class="font-bold text-sky-300">318° NW</span>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="toggleGpsPoiLayer()" id="btnToggleGpsPoi" title="Tampilkan / Sembunyikan Fasilitas Wilayah (Dermaga, Silo, Karantina)"
-                        class="px-2.5 py-1 rounded-lg text-[11px] font-sans font-semibold bg-indigo-950 text-indigo-200 border border-indigo-500/50 hover:bg-indigo-900 transition flex items-center gap-1.5 shadow-sm">
-                        <i class="fa-solid fa-crosshairs text-indigo-400"></i>
-                        <span>Fasilitas GPS: <b id="poiStatusText" class="text-emerald-400">ON</b></span>
-                    </button>
-                    <div class="text-[11px] text-slate-400 hidden lg:flex items-center gap-1">
-                        <i class="fa-solid fa-radar text-sky-400"></i> ECDIS Active
-                    </div>
+            <!-- Clean Map Container (No clutter, standard Leaflet controls) -->
+            <div class="relative w-full rounded-2xl border border-slate-200 overflow-hidden shadow-sm bg-slate-900">
+                <div id="shipmentMap" class="w-full h-[480px] sm:h-[520px] z-10"></div>
+                
+                <!-- Tile error status badge -->
+                <div id="mapTileErrorBadge" class="hidden absolute top-4 left-14 z-20 bg-slate-900/85 backdrop-blur-md border border-slate-700 text-white text-xs px-3 py-1.5 rounded-xl shadow-lg flex items-center gap-2 pointer-events-none">
+                    <i class="fa-solid fa-circle-exclamation text-amber-400"></i>
+                    <span id="mapTileErrorText">Gagal memuat beberapa tile.</span>
                 </div>
             </div>
 
-            <!-- Map Container with Clean Floating Controls -->
-            <div class="relative w-full rounded-b-2xl border-x border-b border-slate-800 overflow-hidden shadow-inner group">
-                <div id="shipmentMap" class="w-full h-[480px] sm:h-[520px] z-10 map-dark-mode"></div>
-
-                <!-- Touchpad-Friendly Zoom & Navigation Floating Bar -->
-                <div class="absolute top-3 right-3 z-20 bg-slate-900/90 backdrop-blur-md border border-slate-700/80 rounded-2xl p-1.5 flex items-center gap-1 text-white shadow-xl pointer-events-auto">
-                    <button type="button" onclick="zoomInShipmentMap()" title="Perbesar (Zoom In)" 
-                        class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold transition text-sm flex items-center justify-center">
-                        <i class="fa-solid fa-plus"></i>
-                    </button>
-                    <button type="button" onclick="zoomOutShipmentMap()" title="Perkecil (Zoom Out)" 
-                        class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold transition text-sm flex items-center justify-center">
-                        <i class="fa-solid fa-minus"></i>
-                    </button>
-                    <div class="w-px h-5 bg-slate-700 mx-0.5"></div>
-                    <button type="button" onclick="focusOnOrigin()" title="Pusatkan ke Pelabuhan Asal" 
-                        class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-400 hover:text-emerald-300 text-xs font-semibold transition flex items-center gap-1">
-                        <i class="fa-solid fa-anchor text-[11px]"></i> <span class="hidden sm:inline">Asal</span>
-                    </button>
-                    <button type="button" onclick="focusOnDestination()" title="Pusatkan ke Pelabuhan Tujuan" 
-                        class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-indigo-400 hover:text-indigo-300 text-xs font-semibold transition flex items-center gap-1">
-                        <i class="fa-solid fa-flag-checkered text-[11px]"></i> <span class="hidden sm:inline">Tujuan</span>
-                    </button>
-                    <button type="button" onclick="focusOnShip()" title="Pusatkan ke Kapal" 
-                        class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 hover:text-amber-300 text-xs font-semibold transition flex items-center gap-1">
-                        <i class="fa-solid fa-crosshairs text-[11px]"></i> <span class="hidden sm:inline">Kapal</span>
-                    </button>
-                    <button type="button" onclick="fitVoyageRoute()" title="Lihat Seluruh Rute" 
-                        class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 hover:text-white transition flex items-center gap-1">
-                        <i class="fa-solid fa-route text-[11px]"></i> <span class="hidden sm:inline">Rute</span>
-                    </button>
-                    <div class="w-px h-5 bg-slate-700 mx-0.5"></div>
-                    <button type="button" onclick="toggleShipmentTouchpadZoom()" id="shipBtnScrollZoom" title="Kunci / Buka Zoom Scroll Touchpad" 
-                        class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-lock text-slate-400"></i> <span class="hidden sm:inline">Scroll: Halaman</span>
-                    </button>
-                    <button type="button" onclick="toggleMapFullscreen()" title="Fullscreen" 
-                        class="p-2 rounded-xl bg-slate-800 hover:text-white transition text-xs">
-                        <i class="fa-solid fa-expand"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Legend & Inspection Guide -->
+            <!-- Legend below map -->
             <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 px-1">
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
                     <span class="inline-flex items-center gap-1.5">
@@ -236,14 +158,19 @@
                         <span class="w-3 h-3 rounded-full bg-indigo-600 border border-white shadow-sm"></span> Tujuan ({{ $shipment->destination->code }})
                     </span>
                     <span class="inline-flex items-center gap-1.5">
-                        <span class="w-3 h-3 rounded-full bg-amber-400 border border-white shadow-sm animate-pulse"></span> Posisi Kapal
+                        <span class="w-2.5 h-2.5 rounded-full bg-sky-500 border border-white shadow-sm"></span> Waypoint Normal
                     </span>
                     <span class="inline-flex items-center gap-1.5">
-                        <span class="w-3 h-3 rounded-full bg-indigo-500 border border-white shadow-sm"></span> Fasilitas GPS Wilayah (Dermaga, Silo, Karantina)
+                        <span class="w-3 h-3 rounded-full bg-rose-500 border border-white shadow-sm"></span> Waypoint Exception
                     </span>
+                    @if($shipment->current_status === 'IN_TRANSIT')
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded-full bg-amber-400 border border-white shadow-sm animate-pulse"></span> Posisi Kapal Live
+                    </span>
+                    @endif
                 </div>
                 <div class="text-[11px] text-slate-400">
-                    <i class="fa-solid fa-crosshairs mr-1"></i> Arahkan kursor untuk koordinat GPS &bull; Klik fasilitas untuk spek &amp; cuaca live
+                    <i class="fa-solid fa-circle-info mr-1"></i> Klik marker untuk detail status, waktu &amp; lokasi
                 </div>
             </div>
         </div>
@@ -842,19 +769,22 @@
         document.getElementById('regionModal').classList.add('hidden');
     }
 
-    // Leaflet.js Advanced Interactive GIS & ECDIS GPS Implementation
+    // Leaflet.js Clean Global Tracking Map Implementation
     let shipmentMap = null;
-    let currentTileLayer = null;
     let vesselMarker = null;
     let originMarker = null;
     let destMarker = null;
-    let fullVoyageBounds = null;
-    let isShipmentTouchpadZoomActive = false;
     let gpsPoiLayerGroup = null;
-    let isGpsPoiVisible = true;
 
-    const osmUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
-    const satUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+    // Tile URLs
+    const esriImageryUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+    const esriLabelsUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}';
+    const osmUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+
+    // Official Tile Attributions
+    const esriAttribution = 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community';
+    const esriLabelsAttribution = 'Labels &copy; Esri';
+    const osmAttribution = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
 
     function formatGpsCoords(lat, lng) {
         const latDir = lat >= 0 ? 'N' : 'S';
@@ -870,117 +800,13 @@
         return `${String(latDeg).padStart(2, '0')}°${String(latMin).padStart(2, '0')}'${String(latSec).padStart(2, '0')}"${latDir}, ${String(lngDeg).padStart(3, '0')}°${String(lngMin).padStart(2, '0')}'${String(lngSec).padStart(2, '0')}"${lngDir}`;
     }
 
-    function toggleGpsPoiLayer() {
-        isGpsPoiVisible = !isGpsPoiVisible;
-        const btn = document.getElementById('btnToggleGpsPoi');
-        const txt = document.getElementById('poiStatusText');
-        if (isGpsPoiVisible) {
-            if (gpsPoiLayerGroup && !shipmentMap.hasLayer(gpsPoiLayerGroup)) {
-                shipmentMap.addLayer(gpsPoiLayerGroup);
-            }
-            txt.innerText = 'ON';
-            txt.className = 'text-emerald-400';
-            btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-sans font-semibold bg-indigo-950 text-indigo-200 border border-indigo-500/50 hover:bg-indigo-900 transition flex items-center gap-1.5 shadow-sm';
-        } else {
-            if (gpsPoiLayerGroup && shipmentMap.hasLayer(gpsPoiLayerGroup)) {
-                shipmentMap.removeLayer(gpsPoiLayerGroup);
-            }
-            txt.innerText = 'OFF';
-            txt.className = 'text-slate-400';
-            btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-sans font-semibold bg-slate-900 text-slate-400 border border-slate-700 hover:bg-slate-800 transition flex items-center gap-1.5 shadow-sm';
-        }
-    }
-
-    function setTileMode(mode) {
-        const mapContainer = document.getElementById('shipmentMap');
-        const btnDark = document.getElementById('btnTileDark');
-        const btnSat = document.getElementById('btnTileSat');
-        const btnStreet = document.getElementById('btnTileStreet');
-
-        [btnDark, btnSat, btnStreet].forEach(b => {
-            b.className = 'px-2.5 py-1 rounded-lg font-medium transition text-slate-600 hover:text-slate-900';
-        });
-
-        const tileOptions = {
-            maxZoom: 18,
-            minZoom: 2.2,
-            noWrap: true,
-            bounds: [[-85, -180], [85, 180]]
-        };
-
-        if (mode === 'dark') {
-            btnDark.className = 'px-2.5 py-1 rounded-lg font-medium transition text-white bg-slate-800 shadow-sm';
-            mapContainer.className = 'w-full h-[480px] sm:h-[520px] z-10 map-dark-mode';
-            if (currentTileLayer) shipmentMap.removeLayer(currentTileLayer);
-            currentTileLayer = L.tileLayer(osmUrl, Object.assign(tileOptions, { attribution: '&copy; OpenStreetMap' })).addTo(shipmentMap);
-        } else if (mode === 'satellite') {
-            btnSat.className = 'px-2.5 py-1 rounded-lg font-medium transition text-white bg-slate-800 shadow-sm';
-            mapContainer.className = 'w-full h-[480px] sm:h-[520px] z-10';
-            if (currentTileLayer) shipmentMap.removeLayer(currentTileLayer);
-            currentTileLayer = L.tileLayer(satUrl, Object.assign(tileOptions, { attribution: 'Tiles &copy; Esri' })).addTo(shipmentMap);
-        } else {
-            btnStreet.className = 'px-2.5 py-1 rounded-lg font-medium transition text-white bg-slate-800 shadow-sm';
-            mapContainer.className = 'w-full h-[480px] sm:h-[520px] z-10';
-            if (currentTileLayer) shipmentMap.removeLayer(currentTileLayer);
-            currentTileLayer = L.tileLayer(osmUrl, Object.assign(tileOptions, { attribution: '&copy; OpenStreetMap' })).addTo(shipmentMap);
-        }
-    }
-
-    function toggleShipmentTouchpadZoom() {
-        isShipmentTouchpadZoomActive = !isShipmentTouchpadZoomActive;
-        const btn = document.getElementById('shipBtnScrollZoom');
-        if (isShipmentTouchpadZoomActive) {
-            shipmentMap.scrollWheelZoom.enable();
-            btn.innerHTML = '<i class="fa-solid fa-unlock text-emerald-400"></i> <span class="hidden sm:inline">Zoom Touchpad: Aktif</span>';
-            btn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-900/80 text-emerald-300 border border-emerald-500/50 shadow transition flex items-center gap-1.5';
-        } else {
-            shipmentMap.scrollWheelZoom.disable();
-            btn.innerHTML = '<i class="fa-solid fa-lock text-slate-400"></i> <span class="hidden sm:inline">Scroll: Halaman</span>';
-            btn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition flex items-center gap-1.5';
-        }
-    }
-
-    function zoomInShipmentMap() {
-        if (shipmentMap) shipmentMap.zoomIn();
-    }
-
-    function zoomOutShipmentMap() {
-        if (shipmentMap) shipmentMap.zoomOut();
-    }
-
-    function focusOnShip() {
-        if (vesselMarker) {
-            shipmentMap.flyTo(vesselMarker.getLatLng(), 8, { duration: 1.5 });
-            vesselMarker.openPopup();
-        }
-    }
-
-    function focusOnOrigin() {
-        if (originMarker) {
-            shipmentMap.flyTo(originMarker.getLatLng(), 11, { duration: 1.5 });
-            originMarker.openPopup();
-        }
-    }
-
-    function focusOnDestination() {
-        if (destMarker) {
-            shipmentMap.flyTo(destMarker.getLatLng(), 11, { duration: 1.5 });
-            destMarker.openPopup();
-        }
-    }
-
-    function fitVoyageRoute() {
-        if (fullVoyageBounds) {
-            shipmentMap.fitBounds(fullVoyageBounds, { padding: [50, 50], maxZoom: 8 });
-        }
-    }
-
-    function toggleMapFullscreen() {
-        const container = document.getElementById('shipmentMap').parentElement;
-        if (!document.fullscreenElement) {
-            container.requestFullscreen?.() || container.webkitRequestFullscreen?.();
-        } else {
-            document.exitFullscreen?.() || document.webkitExitFullscreen?.();
+    function showTileError(msg) {
+        const badge = document.getElementById('mapTileErrorBadge');
+        const text = document.getElementById('mapTileErrorText');
+        if (badge && text) {
+            text.innerText = msg;
+            badge.classList.remove('hidden');
+            setTimeout(() => badge.classList.add('hidden'), 4000);
         }
     }
 
@@ -1005,37 +831,63 @@
             lng: {{ $shipment->destination->longitude }}
         };
 
-        shipmentMap = L.map('shipmentMap', {
-            zoomControl: false,
-            scrollWheelZoom: false, // Touchpad page scrolling remains natural and smooth!
-            doubleClickZoom: true,
-            touchZoom: true,
-            dragging: true,
-            inertia: true,
-            inertiaDeceleration: 3000,
-            minZoom: 2.2,
+        // 1. Setup Base Layers
+        // Esri Satellite + Latin Labels Layer Group (Default Layer)
+        const esriSatLayer = L.tileLayer(esriImageryUrl, {
+            minZoom: 2,
             maxZoom: 18,
-            worldCopyJump: false,
-            maxBounds: [[-85, -180], [85, 180]],
-            maxBoundsViscosity: 1.0
-        }).setView([origin.lat, origin.lng], 4);
-
-        // Update live GPS coordinates on mousemove across chart
-        shipmentMap.on('mousemove', function(e) {
-            const gpsEl = document.getElementById('gpsLiveCoords');
-            if (gpsEl) {
-                gpsEl.innerText = formatGpsCoords(e.latlng.lat, e.latlng.lng);
-            }
+            attribution: esriAttribution
         });
 
-        // Default: Dark Mode ECDIS Tile
-        currentTileLayer = L.tileLayer(osmUrl, {
+        const esriLabelsLayer = L.tileLayer(esriLabelsUrl, {
+            minZoom: 2,
             maxZoom: 18,
-            minZoom: 2.2,
-            noWrap: true,
-            bounds: [[-85, -180], [85, 180]],
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            attribution: esriLabelsAttribution
+        });
+
+        const satelliteLatin = L.layerGroup([esriSatLayer, esriLabelsLayer]);
+
+        // OpenStreetMap Alternative Layer
+        const osmLayer = L.tileLayer(osmUrl, {
+            minZoom: 2,
+            maxZoom: 18,
+            attribution: osmAttribution
+        });
+
+        const baseMaps = {
+            "Satelit (Label Latin)": satelliteLatin,
+            "OpenStreetMap": osmLayer
+        };
+
+        // POI Overlay Layer Group
+        gpsPoiLayerGroup = L.layerGroup();
+        const overlayMaps = {
+            "Fasilitas Pelabuhan (GPS)": gpsPoiLayerGroup
+        };
+
+        // 2. Initialize Leaflet Map (minZoom: 2, maxZoom: 18, worldCopyJump: true)
+        shipmentMap = L.map('shipmentMap', {
+            center: [origin.lat, origin.lng],
+            zoom: 4,
+            minZoom: 2,
+            maxZoom: 18,
+            worldCopyJump: true,
+            layers: [satelliteLatin]
+        });
+
+        // Mandatory Standard Leaflet Layer Control
+        L.control.layers(baseMaps, overlayMaps, {
+            position: 'topright',
+            collapsed: false
         }).addTo(shipmentMap);
+
+        // Tile Error Handlers
+        esriSatLayer.on('tileerror', function() {
+            showTileError('Peringatan: Gagal memuat beberapa tile satelit.');
+        });
+        osmLayer.on('tileerror', function() {
+            showTileError('Peringatan: Gagal memuat beberapa tile OpenStreetMap.');
+        });
 
         const latLngs = [];
 

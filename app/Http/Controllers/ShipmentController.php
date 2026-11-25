@@ -104,6 +104,111 @@ class ShipmentController extends Controller
     }
 
     /**
+     * Get JSON coordinate data for single shipment map route.
+     * Enforces Customer ownership authorization (HTTP 403).
+     */
+    public function routeData(int $id): \Illuminate\Http\JsonResponse
+    {
+        $user = Auth::user();
+        $shipment = Shipment::with([
+            'customer',
+            'carrier',
+            'origin',
+            'destination',
+            'trackingEvents' => fn($q) => $q->orderBy('occurred_at', 'asc'),
+        ])->findOrFail($id);
+
+        if ($user->isCustomer() && $shipment->customer_id !== $user->id) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Forbidden: You do not have access to view this shipment route.',
+            ], 403);
+        }
+
+        $points = [];
+
+        // 1. Origin
+        if ($shipment->origin && is_numeric($shipment->origin->latitude) && is_numeric($shipment->origin->longitude)) {
+            $points[] = [
+                'type' => 'ORIGIN',
+                'name' => $shipment->origin->name,
+                'location_name' => "{$shipment->origin->name} ({$shipment->origin->city}, {$shipment->origin->country})",
+                'latitude' => (float) $shipment->origin->latitude,
+                'longitude' => (float) $shipment->origin->longitude,
+                'status' => 'ORIGIN',
+                'occurred_at' => $shipment->expected_departure?->toIso8601String(),
+                'description' => "Pelabuhan Asal: {$shipment->origin->name}",
+                'is_exception' => false,
+            ];
+        }
+
+        // 2. Chronological Tracking Events
+        foreach ($shipment->trackingEvents as $ev) {
+            if (is_numeric($ev->latitude) && is_numeric($ev->longitude) &&
+                $ev->latitude >= -90 && $ev->latitude <= 90 &&
+                $ev->longitude >= -180 && $ev->longitude <= 180) {
+                $points[] = [
+                    'id' => $ev->id,
+                    'type' => $ev->is_exception ? 'EXCEPTION' : 'TRACKING_EVENT',
+                    'name' => $ev->location_name ?? 'Checkpoint Navigasi',
+                    'location_name' => $ev->location_name ?? 'Checkpoint Navigasi',
+                    'latitude' => (float) $ev->latitude,
+                    'longitude' => (float) $ev->longitude,
+                    'status' => $ev->status,
+                    'occurred_at' => $ev->occurred_at?->toIso8601String(),
+                    'description' => $ev->description,
+                    'is_exception' => (bool) $ev->is_exception,
+                ];
+            }
+        }
+
+        // 3. Destination
+        if ($shipment->destination && is_numeric($shipment->destination->latitude) && is_numeric($shipment->destination->longitude)) {
+            $points[] = [
+                'type' => 'DESTINATION',
+                'name' => $shipment->destination->name,
+                'location_name' => "{$shipment->destination->name} ({$shipment->destination->city}, {$shipment->destination->country})",
+                'latitude' => (float) $shipment->destination->latitude,
+                'longitude' => (float) $shipment->destination->longitude,
+                'status' => 'DESTINATION',
+                'occurred_at' => $shipment->expected_arrival?->toIso8601String(),
+                'description' => "Pelabuhan Tujuan: {$shipment->destination->name}",
+                'is_exception' => false,
+            ];
+        }
+
+        $polyline = array_map(fn($p) => [$p['latitude'], $p['longitude']], $points);
+
+        return response()->json([
+            'status' => 'success',
+            'shipment' => [
+                'id' => $shipment->id,
+                'shipment_number' => $shipment->shipment_number,
+                'current_status' => $shipment->current_status,
+                'cargo_type' => str_replace('_', ' ', $shipment->cargo_type),
+                'carrier_name' => $shipment->carrier?->name ?? 'Unassigned',
+                'group_scenario' => $shipment->group_scenario,
+            ],
+            'origin' => [
+                'id' => $shipment->origin?->id,
+                'name' => $shipment->origin?->name,
+                'latitude' => (float) $shipment->origin?->latitude,
+                'longitude' => (float) $shipment->origin?->longitude,
+            ],
+            'destination' => [
+                'id' => $shipment->destination?->id,
+                'name' => $shipment->destination?->name,
+                'latitude' => (float) $shipment->destination?->latitude,
+                'longitude' => (float) $shipment->destination?->longitude,
+            ],
+            'coordinates' => $polyline,
+            'waypoints' => $points,
+            'points' => $points,
+            'polyline' => $polyline,
+        ], 200);
+    }
+
+    /**
      * Show edit form.
      */
     public function edit(int $id): View|RedirectResponse
