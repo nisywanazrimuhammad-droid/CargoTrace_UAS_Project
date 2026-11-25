@@ -53,15 +53,12 @@
 
     <!-- Clean Touchpad & Navigation Guidance Bar -->
     <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-500">
-        <div class="flex flex-wrap items-center gap-3">
+        <div class="flex flex-wrap items-center gap-2">
             <span class="inline-flex items-center gap-1.5 font-medium text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
                 <i class="fa-solid fa-arrows-left-right text-sky-500"></i> Touchpad: Geser 2 jari ke kiri/kanan untuk geser peta
             </span>
-            <span class="inline-flex items-center gap-1.5 text-slate-500 hidden sm:inline-flex">
-                <i class="fa-solid fa-up-down-left-right text-slate-400"></i> Navigasi bebas 360&deg;
-            </span>
-            <span class="inline-flex items-center gap-1.5 text-slate-500 hidden md:inline-flex">
-                <i class="fa-solid fa-magnifying-glass-plus text-emerald-500"></i> Cubit (Pinch) atau Ctrl + Scroll untuk Zoom
+            <span class="inline-flex items-center gap-1.5 font-medium text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
+                <i class="fa-solid fa-magnifying-glass-plus text-emerald-600"></i> Touchpad: Geser 2 jari ke atas/bawah atau cubit untuk perbesar/perkecil
             </span>
         </div>
         <div class="text-[11px] text-slate-400">
@@ -131,12 +128,6 @@
             layers: [satelliteLatin] // Default active layer
         });
 
-        // Standard Leaflet Layer Control
-        L.control.layers(baseMaps, null, {
-            position: 'topright',
-            collapsed: false
-        }).addTo(globalMap);
-
         // Tile Loading Error Handler
         esriSatLayer.on('tileerror', function() {
             showStatusBadge('Peringatan: Gagal memuat beberapa tile satelit. Memakai cache lokal.', 3000);
@@ -149,8 +140,8 @@
         activeRouteLayer = L.layerGroup().addTo(globalMap);
         allFleetMarkers = L.layerGroup().addTo(globalMap);
 
-        // Enable laptop touchpad 2-finger panning (left/right/up/down) and smooth pinch-to-zoom
-        attachTouchpadPanHandler(globalMap, 'globalMap');
+        // Enable laptop touchpad 2-finger panning (left/right) and zoom (up/down & pinch)
+        attachTouchpadNavigation(globalMap, 'globalMap');
 
         // Initial Load
         const initialShipmentId = document.getElementById('shipmentSelector').value;
@@ -163,33 +154,33 @@
 
     /**
      * Touchpad Navigation Handler:
-     * - Allows natural two-finger swipe horizontally (left & right) and vertically to pan the map
-     * - Cancels browser back/forward gesture on horizontal swipe
-     * - Supports pinch-to-zoom gesture on laptop touchpads (wheel event with ctrlKey=true)
+     * - Geser ke kiri & kanan: 2-finger horizontal swipe pans the map smoothly
+     * - Perbesar & perkecil: 2-finger vertical scroll or pinch zooms in/out towards cursor
+     * - Cancels browser back/forward swipe gesture
      */
-    function attachTouchpadPanHandler(map, containerId) {
+    function attachTouchpadNavigation(map, containerId) {
         const container = document.getElementById(containerId);
         if (!container || !map) return;
 
-        // Disable default scrollWheelZoom so 2-finger scroll doesn't zoom erratically
+        // Disable default scrollWheelZoom so we can provide our smooth dual-action touchpad handler
         map.scrollWheelZoom.disable();
 
         let panX = 0;
-        let panY = 0;
-        let rafId = null;
+        let panRafId = null;
+        let zoomAccumulator = 0;
+        let zoomTimeout = null;
 
         container.addEventListener('wheel', function (e) {
-            // Touchpad pinch-to-zoom or Ctrl + Scroll
+            e.preventDefault();
+
+            // A. Pinch-to-zoom on touchpad (e.ctrlKey === true)
             if (e.ctrlKey) {
-                e.preventDefault();
-                const currentZoom = map.getZoom();
-                const delta = -e.deltaY * 0.005;
-                const targetZoom = Math.min(Math.max(currentZoom + delta, map.getMinZoom()), map.getMaxZoom());
-                map.setZoom(targetZoom);
+                const zoomFactor = -e.deltaY * 0.01;
+                const newZoom = Math.min(Math.max(map.getZoom() + zoomFactor, map.getMinZoom()), map.getMaxZoom());
+                map.setZoom(newZoom);
                 return;
             }
 
-            // Touchpad two-finger pan (deltaX = horizontal, deltaY = vertical)
             let dx = e.deltaX;
             let dy = e.deltaY;
 
@@ -201,20 +192,42 @@
                 dy *= 300;
             }
 
-            if (Math.abs(dx) > 0 || Math.abs(dy) > 0) {
-                // Prevent browser back/forward swipe navigation and window scroll
-                e.preventDefault();
-                panX += dx;
-                panY += dy;
+            const absX = Math.abs(dx);
+            const absY = Math.abs(dy);
 
-                if (!rafId) {
-                    rafId = requestAnimationFrame(function () {
-                        map.panBy([panX, panY], { animate: false });
+            // B. Horizontal Touchpad Swipe -> Geser Peta ke Kiri / Kanan
+            if (absX > absY * 0.7 && absX > 2) {
+                panX += dx;
+                if (!panRafId) {
+                    panRafId = requestAnimationFrame(function () {
+                        map.panBy([panX, 0], { animate: false });
                         panX = 0;
-                        panY = 0;
-                        rafId = null;
+                        panRafId = null;
                     });
                 }
+            }
+            // C. Vertical Touchpad Scroll -> Perbesar & Perkecil Peta (Zoom In / Out)
+            else if (absY > 2) {
+                zoomAccumulator += dy;
+
+                if (Math.abs(zoomAccumulator) >= 28) {
+                    const mousePoint = map.mouseEventToContainerPoint(e);
+                    const latlng = map.containerPointToLatLng(mousePoint);
+
+                    if (zoomAccumulator < 0) {
+                        // Scroll up -> Perbesar (Zoom In towards cursor)
+                        map.setZoomAround(latlng, Math.min(map.getZoom() + 0.5, map.getMaxZoom()));
+                    } else {
+                        // Scroll down -> Perkecil (Zoom Out from cursor)
+                        map.setZoomAround(latlng, Math.max(map.getZoom() - 0.5, map.getMinZoom()));
+                    }
+                    zoomAccumulator = 0;
+                }
+
+                clearTimeout(zoomTimeout);
+                zoomTimeout = setTimeout(function () {
+                    zoomAccumulator = 0;
+                }, 200);
             }
         }, { passive: false });
     }

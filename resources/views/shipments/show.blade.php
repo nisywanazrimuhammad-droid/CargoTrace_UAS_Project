@@ -171,7 +171,10 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
                     <span class="inline-flex items-center gap-1 font-medium text-slate-700 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
-                        <i class="fa-solid fa-arrows-left-right text-sky-500"></i> Touchpad: Geser 2 jari ke kiri/kanan untuk geser peta
+                        <i class="fa-solid fa-arrows-left-right text-sky-500"></i> Touchpad: Geser 2 jari ke kiri/kanan untuk geser
+                    </span>
+                    <span class="inline-flex items-center gap-1 font-medium text-slate-700 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+                        <i class="fa-solid fa-magnifying-glass-plus text-emerald-600"></i> 2 jari atas/bawah untuk zoom
                     </span>
                     <span class="text-slate-400 hidden sm:inline">
                         <i class="fa-solid fa-circle-info mr-1"></i> Klik marker untuk detail
@@ -817,33 +820,33 @@
 
     /**
      * Touchpad Navigation Handler:
-     * - Allows natural two-finger swipe horizontally (left & right) and vertically to pan the map
+     * - Geser ke kiri & kanan: 2-finger horizontal swipe pans the map smoothly
+     * - Perbesar & perkecil: 2-finger vertical scroll or pinch zooms in/out towards cursor
      * - Cancels browser back/forward swipe gesture
-     * - Supports pinch-to-zoom gesture on laptop touchpads (wheel event with ctrlKey=true)
      */
-    function attachTouchpadPanHandler(map, containerId) {
+    function attachTouchpadNavigation(map, containerId) {
         const container = document.getElementById(containerId);
         if (!container || !map) return;
 
-        // Disable default scrollWheelZoom so 2-finger scroll doesn't zoom erratically
+        // Disable default scrollWheelZoom so we can provide our smooth dual-action touchpad handler
         map.scrollWheelZoom.disable();
 
         let panX = 0;
-        let panY = 0;
-        let rafId = null;
+        let panRafId = null;
+        let zoomAccumulator = 0;
+        let zoomTimeout = null;
 
         container.addEventListener('wheel', function (e) {
-            // Touchpad pinch-to-zoom or Ctrl + Scroll
+            e.preventDefault();
+
+            // A. Pinch-to-zoom on touchpad (e.ctrlKey === true)
             if (e.ctrlKey) {
-                e.preventDefault();
-                const currentZoom = map.getZoom();
-                const delta = -e.deltaY * 0.005;
-                const targetZoom = Math.min(Math.max(currentZoom + delta, map.getMinZoom()), map.getMaxZoom());
-                map.setZoom(targetZoom);
+                const zoomFactor = -e.deltaY * 0.01;
+                const newZoom = Math.min(Math.max(map.getZoom() + zoomFactor, map.getMinZoom()), map.getMaxZoom());
+                map.setZoom(newZoom);
                 return;
             }
 
-            // Touchpad two-finger pan (deltaX = horizontal, deltaY = vertical)
             let dx = e.deltaX;
             let dy = e.deltaY;
 
@@ -855,20 +858,42 @@
                 dy *= 300;
             }
 
-            if (Math.abs(dx) > 0 || Math.abs(dy) > 0) {
-                // Prevent browser back/forward swipe navigation and window scroll
-                e.preventDefault();
-                panX += dx;
-                panY += dy;
+            const absX = Math.abs(dx);
+            const absY = Math.abs(dy);
 
-                if (!rafId) {
-                    rafId = requestAnimationFrame(function () {
-                        map.panBy([panX, panY], { animate: false });
+            // B. Horizontal Touchpad Swipe -> Geser Peta ke Kiri / Kanan
+            if (absX > absY * 0.7 && absX > 2) {
+                panX += dx;
+                if (!panRafId) {
+                    panRafId = requestAnimationFrame(function () {
+                        map.panBy([panX, 0], { animate: false });
                         panX = 0;
-                        panY = 0;
-                        rafId = null;
+                        panRafId = null;
                     });
                 }
+            }
+            // C. Vertical Touchpad Scroll -> Perbesar & Perkecil Peta (Zoom In / Out)
+            else if (absY > 2) {
+                zoomAccumulator += dy;
+
+                if (Math.abs(zoomAccumulator) >= 28) {
+                    const mousePoint = map.mouseEventToContainerPoint(e);
+                    const latlng = map.containerPointToLatLng(mousePoint);
+
+                    if (zoomAccumulator < 0) {
+                        // Scroll up -> Perbesar (Zoom In towards cursor)
+                        map.setZoomAround(latlng, Math.min(map.getZoom() + 0.5, map.getMaxZoom()));
+                    } else {
+                        // Scroll down -> Perkecil (Zoom Out from cursor)
+                        map.setZoomAround(latlng, Math.max(map.getZoom() - 0.5, map.getMinZoom()));
+                    }
+                    zoomAccumulator = 0;
+                }
+
+                clearTimeout(zoomTimeout);
+                zoomTimeout = setTimeout(function () {
+                    zoomAccumulator = 0;
+                }, 200);
             }
         }, { passive: false });
     }
@@ -940,12 +965,6 @@
             layers: [satelliteLatin]
         });
 
-        // Mandatory Standard Leaflet Layer Control
-        L.control.layers(baseMaps, overlayMaps, {
-            position: 'topright',
-            collapsed: false
-        }).addTo(shipmentMap);
-
         // Tile Error Handlers
         esriSatLayer.on('tileerror', function() {
             showTileError('Peringatan: Gagal memuat beberapa tile satelit.');
@@ -954,8 +973,8 @@
             showTileError('Peringatan: Gagal memuat beberapa tile OpenStreetMap.');
         });
 
-        // Enable laptop touchpad 2-finger panning (left/right/up/down) and smooth pinch-to-zoom
-        attachTouchpadPanHandler(shipmentMap, 'shipmentMap');
+        // Enable laptop touchpad 2-finger panning (left/right) and zoom (up/down & pinch)
+        attachTouchpadNavigation(shipmentMap, 'shipmentMap');
 
         const latLngs = [];
 
