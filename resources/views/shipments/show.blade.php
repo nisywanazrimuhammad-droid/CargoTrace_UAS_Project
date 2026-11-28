@@ -81,28 +81,64 @@
             </div>
         </div>
 
-        <!-- Strict Lifecycle Progress Bar (Slide 6) -->
+        <!-- Strict Lifecycle Progress Stepper (Slide 6 & 11) -->
         <div class="mt-6 pt-5 border-t border-slate-100">
-            <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2.5">
-                Shipment Lifecycle Stages (Strict Backend Transition Validation)
+            <div class="flex items-center justify-between mb-4">
+                <div class="text-[11px] font-black text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                    <i class="fa-solid fa-shield-halved text-blue-600"></i>
+                    <span>Shipment Lifecycle Finite-State Machine (FSM)</span>
+                </div>
+                <span class="text-[10px] text-slate-400 font-medium">Validasi backend linier tanpa bypass</span>
             </div>
             @php
-                $stages = ['CREATED', 'BOOKED', 'PICKED_UP', 'IN_TRANSIT', 'DELIVERED'];
-                $currentIndex = array_search($shipment->current_status, $stages);
+                $stages = [
+                    'CREATED' => ['label' => 'Order Created', 'icon' => 'fa-file-invoice'],
+                    'BOOKED' => ['label' => 'Carrier Booked', 'icon' => 'fa-calendar-check'],
+                    'PICKED_UP' => ['label' => 'Cargo Picked Up', 'icon' => 'fa-truck-ramp-box'],
+                    'IN_TRANSIT' => ['label' => 'In Sea Transit', 'icon' => 'fa-ship'],
+                    'DELIVERED' => ['label' => 'Terminal Delivered', 'icon' => 'fa-circle-check']
+                ];
+                $stageKeys = array_keys($stages);
+                $currentIndex = array_search($shipment->current_status, $stageKeys);
             @endphp
-            <div class="grid grid-cols-5 gap-2">
-                @foreach($stages as $idx => $st)
-                @php
-                    $isPast = $idx < $currentIndex;
-                    $isCurrent = $idx === $currentIndex;
-                @endphp
-                <div class="flex flex-col items-center text-center">
-                    <div class="w-full h-1.5 rounded-full mb-2 {{ $isPast ? 'bg-emerald-500' : ($isCurrent ? 'bg-blue-600 animate-pulse' : 'bg-slate-200') }}"></div>
-                    <span class="text-[10px] font-bold tracking-tight {{ $isCurrent ? 'text-blue-600' : ($isPast ? 'text-emerald-700' : 'text-slate-400') }}">
-                        {{ $st }}
-                    </span>
+            <div class="relative">
+                <!-- Connecting Horizontal Line Behind Nodes -->
+                <div class="hidden sm:block absolute top-4 left-6 right-6 h-0.5 bg-slate-200 -z-0">
+                    @php
+                        $progressWidth = ($currentIndex / (count($stageKeys) - 1)) * 100;
+                    @endphp
+                    <div class="h-full bg-gradient-to-r from-emerald-500 to-blue-600 transition-all duration-500" style="width: {{ $progressWidth }}%"></div>
                 </div>
-                @endforeach
+
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 relative z-10">
+                    @foreach($stageKeys as $idx => $st)
+                    @php
+                        $isPast = $idx < $currentIndex;
+                        $isCurrent = $idx === $currentIndex;
+                        $isFuture = $idx > $currentIndex;
+                        $info = $stages[$st];
+                    @endphp
+                    <div class="flex flex-col items-center text-center p-2 rounded-xl {{ $isCurrent ? 'bg-blue-50/70 border border-blue-200/80 shadow-sm' : '' }}">
+                        <!-- Step Icon Node -->
+                        <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300 {{ $isPast ? 'bg-emerald-500 text-white shadow-sm shadow-emerald-400/50' : ($isCurrent ? 'bg-blue-600 text-white ring-4 ring-blue-500/25 shadow-md shadow-blue-500/40 animate-pulse' : 'bg-slate-100 text-slate-400 border border-slate-200') }}">
+                            @if($isPast)
+                            <i class="fa-solid fa-check"></i>
+                            @elseif($isCurrent)
+                            <i class="fa-solid {{ $info['icon'] }}"></i>
+                            @else
+                            <span>{{ $idx + 1 }}</span>
+                            @endif
+                        </div>
+                        <!-- Stage Title -->
+                        <span class="mt-2 text-[11px] font-black tracking-tight {{ $isCurrent ? 'text-blue-700 font-black' : ($isPast ? 'text-emerald-800' : 'text-slate-400') }}">
+                            {{ $st }}
+                        </span>
+                        <span class="text-[9px] text-slate-500 mt-0.5 leading-tight hidden sm:block">
+                            {{ $info['label'] }}
+                        </span>
+                    </div>
+                    @endforeach
+                </div>
             </div>
         </div>
     </div>
@@ -205,46 +241,53 @@
 
         <!-- Real-Time Weather Widget & Schedule Info (1 Col) -->
         <div class="space-y-4">
-            <!-- Weather Card (Slide 9 External API Integration) -->
-            <div class="bg-gradient-to-br from-sky-900 to-indigo-950 text-white rounded-2xl border border-sky-700/50 shadow-sm p-5 relative overflow-hidden">
-                <div class="absolute -right-6 -bottom-6 w-32 h-32 bg-sky-400/10 rounded-full blur-xl"></div>
+            <!-- Weather Card (Slide 9 External API Integration - Maritime Atmosphere) -->
+            <div class="bg-gradient-to-br from-slate-950 via-sky-950 to-indigo-950 text-white rounded-2xl border border-sky-500/40 shadow-xl p-5 relative overflow-hidden">
+                <div class="absolute -right-8 -bottom-8 w-36 h-36 bg-sky-400/15 rounded-full blur-2xl pointer-events-none"></div>
                 <div class="relative z-10">
                     <div class="flex items-center justify-between mb-3">
-                        <span class="text-xs font-bold uppercase tracking-wider text-sky-300">
-                            <i class="fa-solid fa-cloud-sun mr-1"></i> Maritime Weather
+                        <span class="text-xs font-black uppercase tracking-wider text-sky-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-cloud-sun text-amber-400"></i>
+                            <span>Maritime Weather Feed</span>
                         </span>
-                        <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-sky-800/80 text-sky-200">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-sky-500/20 text-sky-200 border border-sky-400/30">
                             {{ $weather['source'] ?? 'Open-Meteo' }}
                         </span>
                     </div>
 
-                    <div class="flex items-center justify-between my-2">
+                    <div class="flex items-center justify-between my-3">
                         <div>
-                            <div class="text-3xl font-black text-white">
-                                {{ $weather['temperature'] ?? 28 }}&deg;C
+                            <div class="text-4xl font-black text-white tracking-tight">
+                                {{ $weather['temperature'] ?? 28 }}&deg;<span class="text-2xl font-bold text-sky-300">C</span>
                             </div>
-                            <div class="text-xs text-sky-200 font-medium mt-0.5">
-                                {{ $weather['condition'] ?? 'Clear skies' }}
+                            <div class="text-xs text-sky-200 font-semibold mt-1 flex items-center gap-1">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                <span>{{ $weather['condition'] ?? 'Clear skies' }}</span>
                             </div>
                         </div>
-                        <div class="text-4xl text-sky-300">
-                            <i class="fa-solid fa-cloud-sun"></i>
+                        <div class="w-14 h-14 rounded-2xl bg-sky-500/10 border border-sky-400/20 flex items-center justify-center text-3xl text-sky-300 shadow-inner">
+                            <i class="fa-solid fa-cloud-sun text-amber-300"></i>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-sky-800/60 text-xs">
-                        <div>
-                            <span class="text-sky-300/80 text-[10px] uppercase font-semibold">Wind Speed</span>
-                            <div class="font-bold text-white">{{ $weather['wind_speed'] ?? 14 }} {{ $weather['wind_unit'] ?? 'km/h' }}</div>
+                    <div class="grid grid-cols-2 gap-2 mt-4 pt-3.5 border-t border-sky-800/60 text-xs">
+                        <div class="bg-sky-900/40 p-2 rounded-xl border border-sky-700/30">
+                            <span class="text-sky-300/80 text-[10px] uppercase font-bold flex items-center gap-1">
+                                <i class="fa-solid fa-wind text-sky-400 text-[10px]"></i> Kecepatan Angin
+                            </span>
+                            <div class="font-black text-white text-sm mt-0.5">{{ $weather['wind_speed'] ?? 14 }} {{ $weather['wind_unit'] ?? 'km/h' }}</div>
                         </div>
-                        <div>
-                            <span class="text-sky-300/80 text-[10px] uppercase font-semibold">Humidity</span>
-                            <div class="font-bold text-white">{{ $weather['humidity'] ?? 75 }}%</div>
+                        <div class="bg-sky-900/40 p-2 rounded-xl border border-sky-700/30">
+                            <span class="text-sky-300/80 text-[10px] uppercase font-bold flex items-center gap-1">
+                                <i class="fa-solid fa-droplet text-sky-400 text-[10px]"></i> Kelembapan Laut
+                            </span>
+                            <div class="font-black text-white text-sm mt-0.5">{{ $weather['humidity'] ?? 75 }}%</div>
                         </div>
                     </div>
 
-                    <div class="mt-3 text-[10px] text-sky-300/60">
-                        Location: {{ $timeline['current_location']['name'] }}
+                    <div class="mt-3 text-[10px] text-sky-300/70 flex items-center gap-1.5">
+                        <i class="fa-solid fa-location-dot text-sky-400"></i>
+                        <span>Posisi Pengukuran: <strong class="text-white">{{ $timeline['current_location']['name'] }}</strong></span>
                     </div>
                 </div>
             </div>

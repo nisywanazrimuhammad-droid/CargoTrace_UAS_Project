@@ -146,9 +146,30 @@
                             <div class="text-[11px] text-slate-400">{{ $shipment->customer->company_name ?? 'Individual' }}</div>
                         </td>
                         <td class="py-3.5 px-4">
-                            <div class="font-semibold text-slate-800">{{ $shipment->carrier->name }}</div>
-                            <div class="text-[11px] text-slate-500">
-                                {{ str_replace('_', ' ', $shipment->cargo_type) }} &bull; {{ number_format($shipment->weight, 0) }} kg
+                            <div class="font-bold text-slate-800 flex items-center gap-1">
+                                <i class="fa-solid fa-ship text-slate-400 text-[10px]"></i>
+                                <span>{{ $shipment->carrier->name }}</span>
+                            </div>
+                            @php
+                                $cargo = $shipment->cargo_type;
+                                $cIcon = match(true) {
+                                    str_contains($cargo, 'KOPI') => '☕',
+                                    str_contains($cargo, 'BERAS') || str_contains($cargo, 'PADI') => '🌾',
+                                    str_contains($cargo, 'JAGUNG') => '🌽',
+                                    str_contains($cargo, 'SAWIT') || str_contains($cargo, 'CPO') => '🌴',
+                                    str_contains($cargo, 'GANDUM') => '🌾',
+                                    str_contains($cargo, 'KEDELAI') => '🫘',
+                                    default => '📦'
+                                };
+                            @endphp
+                            <div class="mt-1 flex items-center gap-1">
+                                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-sans font-medium bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                    <span>{{ $cIcon }}</span>
+                                    <span>{{ str_replace('_', ' ', $shipment->cargo_type) }}</span>
+                                </span>
+                            </div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">
+                                {{ number_format($shipment->weight, 0) }} kg &bull; {{ $shipment->volume }} cbm
                             </div>
                         </td>
                         <td class="py-3.5 px-4">

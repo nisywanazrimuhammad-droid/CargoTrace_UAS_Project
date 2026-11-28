@@ -62,126 +62,184 @@
         </div>
     </div>
 
-    <!-- KPI Metric Cards Grid -->
+    <!-- KPI Metric Cards Grid with Modern Gradient Accents & Hover Elevation -->
     <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
         <!-- Total Shipments -->
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 border-t-4 border-t-slate-500 shadow-sm flex flex-col justify-between card-hover-lift">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total</span>
-                <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center text-sm">
+                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Armada</span>
+                <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-xs shadow-sm">
                     <i class="fa-solid fa-boxes-stacked"></i>
                 </span>
             </div>
-            <div class="mt-2">
-                <div class="text-2xl font-bold text-slate-900">{{ $metrics['total_shipments'] }}</div>
-                <div class="text-[11px] text-slate-500 mt-0.5">Active records</div>
+            <div class="mt-3">
+                <div class="text-2xl font-black text-slate-900 tracking-tight">{{ $metrics['total_shipments'] }}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Active records
+                </div>
             </div>
         </div>
 
         <!-- In Transit -->
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 border-t-4 border-t-blue-500 shadow-sm flex flex-col justify-between card-hover-lift">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">In Transit</span>
-                <span class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-sm">
+                <span class="text-[11px] font-bold text-blue-700 uppercase tracking-wider">In Transit</span>
+                <span class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xs shadow-sm">
                     <i class="fa-solid fa-ship"></i>
                 </span>
             </div>
-            <div class="mt-2">
-                <div class="text-2xl font-bold text-blue-600">{{ $metrics['in_transit'] }}</div>
-                <div class="text-[11px] text-blue-500/80 mt-0.5">Currently voyaging</div>
+            <div class="mt-3">
+                <div class="text-2xl font-black text-blue-600 tracking-tight">{{ $metrics['in_transit'] }}</div>
+                <div class="text-[11px] text-blue-600/90 mt-0.5 flex items-center gap-1 font-medium">
+                    <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-ping"></span> Sedang berlayar
+                </div>
             </div>
         </div>
 
         <!-- Delivered -->
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 border-t-4 border-t-emerald-500 shadow-sm flex flex-col justify-between card-hover-lift">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Delivered</span>
-                <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm">
+                <span class="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">Delivered</span>
+                <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs shadow-sm">
                     <i class="fa-solid fa-circle-check"></i>
                 </span>
             </div>
-            <div class="mt-2">
-                <div class="text-2xl font-bold text-emerald-600">{{ $metrics['delivered'] }}</div>
-                <div class="text-[11px] text-emerald-600/80 mt-0.5">Terminal state</div>
+            <div class="mt-3">
+                <div class="text-2xl font-black text-emerald-600 tracking-tight">{{ $metrics['delivered'] }}</div>
+                <div class="text-[11px] text-emerald-600/90 mt-0.5 flex items-center gap-1 font-medium">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Terminal state
+                </div>
             </div>
         </div>
 
         <!-- Delayed -->
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 border-t-4 border-t-rose-500 shadow-sm flex flex-col justify-between card-hover-lift">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Delayed</span>
-                <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-sm">
+                <span class="text-[11px] font-bold text-rose-700 uppercase tracking-wider">Delayed</span>
+                <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xs shadow-sm">
                     <i class="fa-solid fa-clock-rotate-left"></i>
                 </span>
             </div>
-            <div class="mt-2">
-                <div class="text-2xl font-bold text-rose-600">{{ $metrics['delayed'] }}</div>
-                <div class="text-[11px] text-rose-500/80 mt-0.5">Past expected ETA</div>
+            <div class="mt-3">
+                <div class="text-2xl font-black text-rose-600 tracking-tight">{{ $metrics['delayed'] }}</div>
+                <div class="text-[11px] text-rose-600/90 mt-0.5 flex items-center gap-1 font-medium">
+                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span> Melebihi target ETA
+                </div>
             </div>
         </div>
 
         <!-- Open Exceptions -->
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 border-t-4 border-t-amber-500 shadow-sm flex flex-col justify-between card-hover-lift">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Exceptions</span>
-                <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-sm">
+                <span class="text-[11px] font-bold text-amber-700 uppercase tracking-wider">Exceptions</span>
+                <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xs shadow-sm">
                     <i class="fa-solid fa-triangle-exclamation"></i>
                 </span>
             </div>
-            <div class="mt-2">
-                <div class="text-2xl font-bold text-amber-600">{{ $metrics['open_exceptions'] }}</div>
-                <div class="text-[11px] text-amber-600/80 mt-0.5">Open &amp; Investigating</div>
+            <div class="mt-3">
+                <div class="text-2xl font-black text-amber-600 tracking-tight">{{ $metrics['open_exceptions'] }}</div>
+                <div class="text-[11px] text-amber-600/90 mt-0.5 flex items-center gap-1 font-medium">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Investigasi aktif
+                </div>
             </div>
         </div>
 
         <!-- On-Time Rate (Group A KPI Highlight) -->
-        <div class="bg-gradient-to-br from-indigo-50 to-blue-50 rounded-2xl p-4 border border-indigo-200 shadow-sm flex flex-col justify-between">
+        <div class="bg-gradient-to-br from-indigo-50 via-white to-blue-50 rounded-2xl p-4 border border-indigo-200 border-t-4 border-t-indigo-600 shadow-sm flex flex-col justify-between card-hover-lift">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-indigo-700 uppercase tracking-wider">On-Time Rate</span>
-                <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-sm">
+                <span class="text-[11px] font-black text-indigo-700 uppercase tracking-wider">On-Time Rate</span>
+                <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xs shadow-md shadow-indigo-500/30">
                     <i class="fa-solid fa-chart-line"></i>
                 </span>
             </div>
-            <div class="mt-2">
-                <div class="text-2xl font-bold text-indigo-900">{{ $metrics['on_time_delivery_rate'] }}%</div>
-                <div class="text-[11px] text-indigo-600 font-medium mt-0.5">Group A Metric</div>
+            <div class="mt-3">
+                <div class="text-2xl font-black text-indigo-900 tracking-tight">{{ $metrics['on_time_delivery_rate'] }}%</div>
+                <div class="text-[11px] text-indigo-600 font-bold mt-0.5 flex items-center gap-1">
+                    <i class="fa-solid fa-award text-[10px]"></i> Group A KPI Target
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- Secondary KPI Band (Slide 23 Group B & C metrics) -->
+    <!-- Secondary KPI Band (Slide 23 Group B & C metrics with threshold comparisons) -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center text-lg">
-                    <i class="fa-solid fa-hourglass-half"></i>
+        <!-- Group B: Average Delay Duration -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between card-hover-lift">
+            <div class="flex items-start justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center text-lg border border-amber-500/20">
+                        <i class="fa-solid fa-hourglass-half"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-amber-100 text-amber-800">
+                                Group B KPI
+                            </span>
+                            <span class="text-[11px] text-slate-400">Asia &rarr; North America</span>
+                        </div>
+                        <div class="text-sm font-bold text-slate-900 mt-1">Average Delay Duration</div>
+                        <div class="text-xs text-slate-500">Rata-rata durasi keterlambatan voyage aktif</div>
+                    </div>
                 </div>
-                <div>
-                    <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Group B Key Metric</div>
-                    <div class="text-sm font-bold text-slate-800">Average Delay Duration</div>
-                    <div class="text-xs text-slate-500">Calculated across delayed voyages</div>
+                <div class="text-right">
+                    <div class="text-2xl font-black text-amber-600 tracking-tight">{{ $metrics['average_delay_duration'] }} <span class="text-sm font-bold text-slate-600">Jam</span></div>
+                    <span class="inline-block px-2 py-0.5 text-[10px] font-bold text-slate-600 bg-slate-100 rounded-md mt-0.5">Threshold: 18h</span>
                 </div>
             </div>
-            <div class="text-right">
-                <div class="text-2xl font-black text-amber-600">{{ $metrics['average_delay_duration'] }} <span class="text-sm font-semibold">Hours</span></div>
-                <span class="text-[10px] text-slate-400">Threshold: 18h</span>
+            <!-- Visual Threshold Ratio Bar -->
+            <div class="mt-4 pt-3 border-t border-slate-100">
+                <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1">
+                    <span>Rasio terhadap ambang batas:</span>
+                    <span class="font-bold {{ $metrics['average_delay_duration'] > 18 ? 'text-rose-600' : 'text-emerald-600' }}">
+                        {{ $metrics['average_delay_duration'] }}h / 18h
+                    </span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                    @php
+                        $pctB = min(100, round(($metrics['average_delay_duration'] / 18) * 100));
+                    @endphp
+                    <div class="h-full rounded-full transition-all duration-500 {{ $pctB > 100 ? 'bg-rose-500' : ($pctB > 75 ? 'bg-amber-500' : 'bg-emerald-500') }}" style="width: {{ $pctB }}%"></div>
+                </div>
             </div>
         </div>
 
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center text-lg">
-                    <i class="fa-solid fa-screwdriver-wrench"></i>
+        <!-- Group C: Exception Resolution Time -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between card-hover-lift">
+            <div class="flex items-start justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center text-lg border border-emerald-500/20">
+                        <i class="fa-solid fa-screwdriver-wrench"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                                Group C KPI
+                            </span>
+                            <span class="text-[11px] text-slate-400">SE Asia &rarr; Australia</span>
+                        </div>
+                        <div class="text-sm font-bold text-slate-900 mt-1">Exception Resolution Time</div>
+                        <div class="text-xs text-slate-500">Rata-rata waktu penyelesaian kendala operasional</div>
+                    </div>
                 </div>
-                <div>
-                    <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Group C Key Metric</div>
-                    <div class="text-sm font-bold text-slate-800">Exception Resolution Time</div>
-                    <div class="text-xs text-slate-500">Average duration to resolve incidents</div>
+                <div class="text-right">
+                    <div class="text-2xl font-black text-emerald-600 tracking-tight">{{ $metrics['average_resolution_hours'] }} <span class="text-sm font-bold text-slate-600">Jam</span></div>
+                    <span class="inline-block px-2 py-0.5 text-[10px] font-bold text-slate-600 bg-slate-100 rounded-md mt-0.5">Threshold: 24h</span>
                 </div>
             </div>
-            <div class="text-right">
-                <div class="text-2xl font-black text-emerald-600">{{ $metrics['average_resolution_hours'] }} <span class="text-sm font-semibold">Hours</span></div>
-                <span class="text-[10px] text-slate-400">Threshold: 24h</span>
+            <!-- Visual Threshold Ratio Bar -->
+            <div class="mt-4 pt-3 border-t border-slate-100">
+                <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1">
+                    <span>Rasio terhadap ambang batas:</span>
+                    <span class="font-bold {{ $metrics['average_resolution_hours'] > 24 ? 'text-rose-600' : 'text-emerald-600' }}">
+                        {{ $metrics['average_resolution_hours'] }}h / 24h
+                    </span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                    @php
+                        $pctC = min(100, round(($metrics['average_resolution_hours'] / 24) * 100));
+                    @endphp
+                    <div class="h-full rounded-full transition-all duration-500 {{ $pctC > 100 ? 'bg-rose-500' : ($pctC > 75 ? 'bg-amber-500' : 'bg-emerald-500') }}" style="width: {{ $pctC }}%"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -239,66 +297,93 @@
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
-                        <tr class="bg-slate-50/80 text-slate-500 uppercase tracking-wider font-semibold border-b border-slate-100">
-                            <th class="py-3 px-4">Shipment #</th>
-                            <th class="py-3 px-4">Carrier / Route</th>
-                            <th class="py-3 px-4">Status</th>
-                            <th class="py-3 px-4">Delay &bull; ETA</th>
-                            <th class="py-3 px-4 text-right">Action</th>
+                        <tr class="bg-slate-50/80 text-slate-500 uppercase tracking-wider font-bold border-b border-slate-100">
+                            <th class="py-3 px-4">Shipment &bull; Komoditas</th>
+                            <th class="py-3 px-4">Carrier / Koridor Rute</th>
+                            <th class="py-3 px-4">Status Siklus</th>
+                            <th class="py-3 px-4">Jadwal &bull; Delay</th>
+                            <th class="py-3 px-4 text-right">Detail</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @forelse($recentShipments as $shipment)
-                        <tr class="hover:bg-slate-50/50 transition">
+                        <tr class="hover:bg-slate-50/80 transition-colors">
                             <td class="py-3.5 px-4 font-mono font-bold text-slate-800">
-                                <a href="{{ route('shipments.show', $shipment->id) }}" class="text-blue-600 hover:underline">
-                                    {{ $shipment->shipment_number }}
+                                <a href="{{ route('shipments.show', $shipment->id) }}" class="text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1.5 font-bold">
+                                    <span>{{ $shipment->shipment_number }}</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-[9px] text-blue-400"></i>
                                 </a>
-                                @if($shipment->group_scenario)
-                                <div class="mt-0.5">
-                                    <span class="inline-block px-1.5 py-0.2 rounded text-[10px] font-sans font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                @php
+                                    $cargoType = $shipment->cargo_type;
+                                    $commodityIcon = match(true) {
+                                        str_contains($cargoType, 'KOPI') => '☕',
+                                        str_contains($cargoType, 'BERAS') || str_contains($cargoType, 'PADI') => '🌾',
+                                        str_contains($cargoType, 'JAGUNG') => '🌽',
+                                        str_contains($cargoType, 'SAWIT') || str_contains($cargoType, 'CPO') => '🌴',
+                                        str_contains($cargoType, 'GANDUM') => '🌾',
+                                        str_contains($cargoType, 'KEDELAI') => '🫘',
+                                        default => '📦'
+                                    };
+                                @endphp
+                                <div class="mt-1 flex flex-wrap items-center gap-1">
+                                    <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-sans font-medium bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                        <span>{{ $commodityIcon }}</span>
+                                        <span>{{ str_replace('_', ' ', $shipment->cargo_type) }}</span>
+                                    </span>
+                                    @if($shipment->group_scenario)
+                                    <span class="inline-block px-1.5 py-0.5 rounded text-[9px] font-sans font-black bg-indigo-50 text-indigo-700 border border-indigo-200 uppercase">
                                         {{ str_replace('_', ' ', $shipment->group_scenario) }}
                                     </span>
+                                    @endif
                                 </div>
-                                @endif
                             </td>
                             <td class="py-3.5 px-4">
-                                <div class="font-medium text-slate-800">{{ $shipment->carrier->name }}</div>
-                                <div class="text-[11px] text-slate-500 mt-0.5">
-                                    {{ $shipment->origin->city }} &rarr; {{ $shipment->destination->city }}
+                                <div class="font-bold text-slate-900 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-ship text-slate-400 text-[10px]"></i>
+                                    <span>{{ $shipment->carrier->name }}</span>
+                                </div>
+                                <div class="text-[11px] text-slate-600 mt-1 flex items-center gap-1 font-medium">
+                                    <span class="text-emerald-700 font-bold">{{ $shipment->origin->city }}</span>
+                                    <i class="fa-solid fa-arrow-right text-[9px] text-slate-400"></i>
+                                    <span class="text-blue-700 font-bold">{{ $shipment->destination->city }}</span>
                                 </div>
                             </td>
                             <td class="py-3.5 px-4">
                                 @php
                                     $statusColors = [
-                                        'CREATED' => 'bg-slate-100 text-slate-700 border-slate-200',
-                                        'BOOKED' => 'bg-cyan-50 text-cyan-700 border-cyan-200',
-                                        'PICKED_UP' => 'bg-amber-50 text-amber-700 border-amber-200',
-                                        'IN_TRANSIT' => 'bg-blue-50 text-blue-700 border-blue-200 animate-pulse',
-                                        'DELIVERED' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                                        'CREATED' => 'bg-slate-100 text-slate-700 border-slate-300',
+                                        'BOOKED' => 'bg-cyan-50 text-cyan-800 border-cyan-300',
+                                        'PICKED_UP' => 'bg-amber-50 text-amber-800 border-amber-300',
+                                        'IN_TRANSIT' => 'bg-blue-50 text-blue-800 border-blue-300 ring-1 ring-blue-400/30',
+                                        'DELIVERED' => 'bg-emerald-50 text-emerald-800 border-emerald-300',
                                     ];
                                 @endphp
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border {{ $statusColors[$shipment->current_status] ?? 'bg-slate-100 text-slate-700' }}">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black border shadow-sm {{ $statusColors[$shipment->current_status] ?? 'bg-slate-100 text-slate-700' }}">
+                                    @if($shipment->current_status === 'IN_TRANSIT')
+                                    <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-ping"></span>
+                                    @elseif($shipment->current_status === 'DELIVERED')
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                    @endif
                                     {{ $shipment->current_status }}
                                 </span>
                             </td>
                             <td class="py-3.5 px-4">
                                 @if($shipment->is_delayed)
-                                    <div class="flex items-center text-rose-600 font-bold">
-                                        <i class="fa-solid fa-circle-exclamation mr-1 text-[10px]"></i>
-                                        +{{ $shipment->delay_hours }}h Delay
+                                    <div class="flex items-center text-rose-600 font-black">
+                                        <i class="fa-solid fa-circle-exclamation mr-1 text-[11px] animate-pulse"></i>
+                                        +{{ $shipment->delay_hours }} Jam Delay
                                     </div>
-                                    <span class="text-[10px] text-slate-400">ETA: {{ $shipment->estimated_arrival?->format('M d, H:i') ?? '-' }}</span>
+                                    <div class="text-[10px] text-slate-500 mt-0.5 font-medium">ETA: {{ $shipment->estimated_arrival?->format('d M, H:i') ?? '-' }}</div>
                                 @else
-                                    <div class="text-emerald-600 font-semibold flex items-center">
+                                    <div class="text-emerald-600 font-black flex items-center">
                                         <i class="fa-solid fa-check mr-1 text-[10px]"></i> On Schedule
                                     </div>
-                                    <span class="text-[10px] text-slate-400">ETA: {{ $shipment->expected_arrival->format('M d, H:i') }}</span>
+                                    <div class="text-[10px] text-slate-500 mt-0.5 font-medium">ETA: {{ $shipment->expected_arrival->format('d M, H:i') }}</div>
                                 @endif
                             </td>
                             <td class="py-3.5 px-4 text-right">
-                                <a href="{{ route('shipments.show', $shipment->id) }}" class="p-1.5 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition inline-block" title="Inspect">
-                                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                <a href="{{ route('shipments.show', $shipment->id) }}" class="p-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition inline-block border border-transparent hover:border-blue-200" title="Inspect Voyage">
+                                    <i class="fa-solid fa-chevron-right text-xs"></i>
                                 </a>
                             </td>
                         </tr>

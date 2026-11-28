@@ -8,12 +8,20 @@
     <title>{{ config('app.name', 'CargoTrace') }} - @yield('title', 'Shipment Visibility System')</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}">
 
+    <!-- Google Fonts: Plus Jakarta Sans for Enterprise UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet">
+
     <!-- Tailwind CSS CDN for instant, zero-build execution -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                    },
                     colors: {
                         primary: {
                             50: '#eff6ff',
@@ -48,6 +56,23 @@
 
     <style>
         [x-cloak] { display: none !important; }
+        
+        /* Modern Enterprise Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
         .timeline-line::before {
             content: '';
             position: absolute;
@@ -83,41 +108,56 @@
         .sonar-pulse {
             animation: sonarWave 2s cubic-bezier(0, 0.2, 0.8, 1) infinite;
         }
+        
+        /* Glassmorphism & Elevation */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .card-hover-lift {
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .card-hover-lift:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -6px rgba(0, 0, 0, 0.08), 0 6px 12px -4px rgba(0, 0, 0, 0.04);
+        }
     </style>
     @stack('styles')
 </head>
 <body class="h-full flex flex-col font-sans text-slate-800 antialiased">
     <div class="min-h-full flex flex-col">
-        <!-- Top Navigation Bar -->
-        <nav class="bg-slate-900 border-b border-slate-800 text-white sticky top-0 z-40 shadow-sm">
+        <!-- Top Navigation Bar with Enterprise Glassmorphism -->
+        <nav class="bg-slate-900/95 backdrop-blur-md border-b border-slate-800/80 text-white sticky top-0 z-40 shadow-md">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex justify-between h-16">
                     <div class="flex items-center space-x-6">
                         <!-- Brand -->
-                        <a href="{{ route('dashboard') }}" class="flex items-center group">
+                        <a href="{{ route('dashboard') }}" class="flex items-center group transition-transform duration-200 hover:scale-[1.02]">
                             <x-application-logo size="md" :withText="true" textColor="text-white" />
                         </a>
 
                         <!-- Navigation Links -->
-                        <div class="hidden md:flex space-x-1 pl-4">
-                            <a href="{{ route('dashboard') }}" class="px-3 py-2 rounded-lg text-sm font-medium transition {{ request()->routeIs('dashboard') ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                        <div class="hidden md:flex items-center space-x-1 pl-4 border-l border-slate-800">
+                            <a href="{{ route('dashboard') }}" class="px-3.5 py-2 rounded-xl text-xs font-semibold tracking-wide transition-all duration-200 {{ request()->routeIs('dashboard') ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/20' : 'text-slate-300 hover:bg-slate-800/80 hover:text-white' }}">
                                 <i class="fa-solid fa-gauge-high mr-1.5 text-xs"></i> Dashboard
                             </a>
-                            <a href="{{ route('shipments.index') }}" class="px-3 py-2 rounded-lg text-sm font-medium transition {{ request()->routeIs('shipments.*') ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                            <a href="{{ route('shipments.index') }}" class="px-3.5 py-2 rounded-xl text-xs font-semibold tracking-wide transition-all duration-200 {{ request()->routeIs('shipments.*') ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/20' : 'text-slate-300 hover:bg-slate-800/80 hover:text-white' }}">
                                 <i class="fa-solid fa-boxes-stacked mr-1.5 text-xs"></i> Shipments
                             </a>
-                            <a href="{{ route('tracking.map') }}" class="px-3 py-2 rounded-lg text-sm font-medium transition {{ request()->routeIs('tracking.map') ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                            <a href="{{ route('tracking.map') }}" class="px-3.5 py-2 rounded-xl text-xs font-semibold tracking-wide transition-all duration-200 {{ request()->routeIs('tracking.map') ? 'bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-md shadow-sky-500/25 ring-1 ring-sky-400/30' : 'text-slate-300 hover:bg-slate-800/80 hover:text-white' }}">
                                 <i class="fa-solid fa-earth-americas mr-1.5 text-xs text-sky-400"></i> Global Map
                             </a>
 
                             @if(auth()->user()->isAdmin())
-                            <a href="{{ route('carriers.index') }}" class="px-3 py-2 rounded-lg text-sm font-medium transition {{ request()->routeIs('carriers.*') ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                            <a href="{{ route('carriers.index') }}" class="px-3 py-2 rounded-xl text-xs font-semibold tracking-wide transition-all duration-200 {{ request()->routeIs('carriers.*') ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-800/80 hover:text-white' }}">
                                 <i class="fa-solid fa-truck-moving mr-1.5 text-xs"></i> Carriers
                             </a>
-                            <a href="{{ route('locations.index') }}" class="px-3 py-2 rounded-lg text-sm font-medium transition {{ request()->routeIs('locations.*') ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
-                                <i class="fa-solid fa-location-dot mr-1.5 text-xs"></i> Ports & Hubs
+                            <a href="{{ route('locations.index') }}" class="px-3 py-2 rounded-xl text-xs font-semibold tracking-wide transition-all duration-200 {{ request()->routeIs('locations.*') ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-800/80 hover:text-white' }}">
+                                <i class="fa-solid fa-location-dot mr-1.5 text-xs"></i> Ports &amp; Hubs
                             </a>
-                            <a href="{{ route('audit-logs.index') }}" class="px-3 py-2 rounded-lg text-sm font-medium transition {{ request()->routeIs('audit-logs.*') ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                            <a href="{{ route('audit-logs.index') }}" class="px-3 py-2 rounded-xl text-xs font-semibold tracking-wide transition-all duration-200 {{ request()->routeIs('audit-logs.*') ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-800/80 hover:text-white' }}">
                                 <i class="fa-solid fa-clipboard-list mr-1.5 text-xs"></i> Audit Logs
                             </a>
                             @endif
@@ -133,12 +173,15 @@
                         @endphp
 
                         @if(!auth()->user()->isCustomer())
-                        <div class="hidden lg:flex items-center bg-slate-800 border border-slate-700/80 rounded-lg px-2.5 py-1 text-xs">
-                            <span class="text-slate-400 mr-2"><i class="fa-solid fa-sliders text-blue-400"></i> Mode:</span>
+                        <div class="hidden lg:flex items-center bg-slate-800/90 border border-slate-700/80 rounded-xl px-3 py-1.5 text-xs shadow-inner">
+                            <span class="text-slate-400 mr-2 flex items-center gap-1.5">
+                                <i class="fa-solid fa-sliders text-blue-400 text-[11px]"></i>
+                                <span class="text-[11px] font-semibold">Scenario:</span>
+                            </span>
                             <form action="{{ route('settings.scenario') }}" method="POST" class="inline">
                                 @csrf
-                                <select name="scenario" onchange="this.form.submit()" class="bg-transparent text-white font-medium text-xs focus:outline-none cursor-pointer">
-                                    <option value="ALL" class="bg-slate-900" {{ $activeScenario === 'ALL' ? 'selected' : '' }}>All Scenarios</option>
+                                <select name="scenario" onchange="this.form.submit()" class="bg-transparent text-white font-bold text-xs focus:outline-none cursor-pointer">
+                                    <option value="ALL" class="bg-slate-900" {{ $activeScenario === 'ALL' ? 'selected' : '' }}>All Scenarios (Matrix)</option>
                                     <option value="GROUP_A" class="bg-slate-900" {{ $activeScenario === 'GROUP_A' ? 'selected' : '' }}>Group A (SE Asia → EU | 12h)</option>
                                     <option value="GROUP_B" class="bg-slate-900" {{ $activeScenario === 'GROUP_B' ? 'selected' : '' }}>Group B (Asia → US | 18h)</option>
                                     <option value="GROUP_C" class="bg-slate-900" {{ $activeScenario === 'GROUP_C' ? 'selected' : '' }}>Group C (SE Asia → AU | 24h)</option>
@@ -148,10 +191,10 @@
                         @endif
 
                         <!-- In-app Notifications Bell -->
-                        <a href="{{ route('notifications.index') }}" class="relative p-2 text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg transition" title="Notifications">
-                            <i class="fa-regular fa-bell text-base"></i>
+                        <a href="{{ route('notifications.index') }}" class="relative p-2.5 text-slate-300 hover:text-white hover:bg-slate-800/80 rounded-xl transition-all" title="Notifications">
+                            <i class="fa-regular fa-bell text-sm"></i>
                             @if($unreadCount > 0)
-                            <span class="absolute top-1 right-1 w-4 h-4 bg-red-500 text-[10px] font-bold text-white rounded-full flex items-center justify-center animate-pulse">
+                            <span class="absolute top-1.5 right-1.5 w-4 h-4 bg-rose-500 text-[10px] font-black text-white rounded-full flex items-center justify-center ring-2 ring-slate-900 animate-pulse">
                                 {{ $unreadCount > 9 ? '9+' : $unreadCount }}
                             </span>
                             @endif
@@ -160,22 +203,24 @@
                         <!-- User Profile Pill -->
                         <div class="flex items-center pl-2 space-x-3 border-l border-slate-800">
                             <div class="flex flex-col text-right hidden sm:block">
-                                <span class="text-xs font-semibold text-white leading-tight">{{ auth()->user()->name }}</span>
-                                <span class="text-[10px] uppercase font-bold tracking-wider {{ auth()->user()->isAdmin() ? 'text-amber-400' : (auth()->user()->isOperator() ? 'text-blue-400' : 'text-emerald-400') }}">
-                                    {{ auth()->user()->role }}
-                                </span>
+                                <span class="text-xs font-bold text-white leading-tight">{{ auth()->user()->name }}</span>
+                                <div class="mt-0.5">
+                                    <span class="inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-black uppercase tracking-wider {{ auth()->user()->isAdmin() ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : (auth()->user()->isOperator() ? 'bg-sky-500/20 text-sky-300 border border-sky-500/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30') }}">
+                                        {{ auth()->user()->role }}
+                                    </span>
+                                </div>
                             </div>
                             
-                            <!-- Role avatar -->
-                            <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white {{ auth()->user()->isAdmin() ? 'bg-amber-600' : (auth()->user()->isOperator() ? 'bg-blue-600' : 'bg-emerald-600') }}">
+                            <!-- Role avatar with glowing border -->
+                            <div class="w-9 h-9 rounded-xl flex items-center justify-center text-xs font-black text-white shadow-md {{ auth()->user()->isAdmin() ? 'bg-gradient-to-tr from-amber-600 to-amber-400 ring-2 ring-amber-500/40' : (auth()->user()->isOperator() ? 'bg-gradient-to-tr from-blue-600 to-sky-400 ring-2 ring-blue-500/40' : 'bg-gradient-to-tr from-emerald-600 to-teal-400 ring-2 ring-emerald-500/40') }}">
                                 {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
                             </div>
 
                             <!-- Logout form -->
                             <form action="{{ route('logout') }}" method="POST" class="inline">
                                 @csrf
-                                <button type="submit" class="p-2 text-slate-400 hover:text-red-400 hover:bg-slate-800 rounded-lg transition" title="Logout">
-                                    <i class="fa-solid fa-arrow-right-from-bracket text-sm"></i>
+                                <button type="submit" class="p-2 text-slate-400 hover:text-rose-400 hover:bg-slate-800/80 rounded-xl transition" title="Logout">
+                                    <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
                                 </button>
                             </form>
                         </div>

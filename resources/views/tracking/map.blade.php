@@ -41,48 +41,75 @@
     </div>
 
     <!-- Clean Map Container (Without Workbench / Clutter) -->
-    <div class="relative w-full rounded-2xl border border-slate-200 overflow-hidden shadow-sm bg-slate-900 group">
+    <div class="relative w-full rounded-2xl border border-slate-200 overflow-hidden shadow-lg bg-slate-900 group">
         <div id="globalMap" class="w-full h-[620px] sm:h-[680px] z-10"></div>
 
         <!-- Touchpad Navigation & Quick Zoom Floating Bar (Top Right) -->
         <div class="absolute top-4 right-4 z-20 flex items-center gap-1.5 pointer-events-auto">
             <!-- Touchpad Mode Toggle (Pan 360° vs Zoom) -->
             <button type="button" onclick="toggleGlobalTouchMode()" id="btnGlobalTouchMode" title="Klik untuk beralih antara Mode Geser 360° dan Mode Zoom Touchpad"
-                class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-sky-300 border border-slate-700/80 shadow-lg backdrop-blur-md transition-all flex items-center gap-1.5">
+                class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900/90 hover:bg-slate-800 text-sky-300 border border-slate-700/80 shadow-xl backdrop-blur-md transition-all flex items-center gap-2 ring-1 ring-sky-500/30">
                 <i id="iconGlobalTouchMode" class="fa-solid fa-arrows-up-down-left-right text-sky-400"></i>
                 <span id="textGlobalTouchMode">Touchpad: Geser 360&deg;</span>
             </button>
 
             <!-- Quick Zoom Buttons -->
             <button type="button" onclick="zoomInGlobalMap()" title="Perbesar Peta (+)"
-                class="w-8 h-8 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-white font-bold border border-slate-700/80 shadow-lg backdrop-blur-md transition flex items-center justify-center text-xs">
+                class="w-9 h-9 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-white font-bold border border-slate-700/80 shadow-xl backdrop-blur-md transition flex items-center justify-center text-xs hover:text-sky-300">
                 <i class="fa-solid fa-plus"></i>
             </button>
             <button type="button" onclick="zoomOutGlobalMap()" title="Perkecil Peta (-)"
-                class="w-8 h-8 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-white font-bold border border-slate-700/80 shadow-lg backdrop-blur-md transition flex items-center justify-center text-xs">
+                class="w-9 h-9 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-white font-bold border border-slate-700/80 shadow-xl backdrop-blur-md transition flex items-center justify-center text-xs hover:text-sky-300">
                 <i class="fa-solid fa-minus"></i>
             </button>
         </div>
 
+        <!-- Floating High-Tech Map Telemetry & Marker Legend (Bottom Left) -->
+        <div class="absolute bottom-6 left-4 z-20 hidden sm:flex flex-wrap items-center gap-2 bg-slate-950/85 backdrop-blur-md px-3.5 py-2 rounded-xl border border-slate-700/80 text-white text-[11px] shadow-2xl pointer-events-auto">
+            <span class="font-bold text-slate-400 uppercase tracking-wider text-[10px] pr-1.5 border-r border-slate-700 flex items-center gap-1">
+                <i class="fa-solid fa-satellite-dish text-sky-400"></i> Simbol Peta
+            </span>
+            <span class="flex items-center gap-1.5 font-medium text-emerald-300">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-sm shadow-emerald-400/50"></span> Asal (Origin)
+            </span>
+            <span class="flex items-center gap-1.5 font-medium text-indigo-300">
+                <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 shadow-sm shadow-indigo-400/50"></span> Tujuan (Dest)
+            </span>
+            <span class="flex items-center gap-1.5 font-medium text-sky-300">
+                <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span> Waypoint
+            </span>
+            <span class="flex items-center gap-1.5 font-medium text-rose-300">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span> Kendala (Exception)
+            </span>
+            <span class="flex items-center gap-1.5 font-medium text-amber-300">
+                <i class="fa-solid fa-ship text-[11px]"></i> Kapal Aktif
+            </span>
+        </div>
+
         <!-- Non-intrusive Loading / Feedback Badge -->
-        <div id="mapStatusBadge" class="hidden absolute top-4 left-14 z-20 bg-slate-900/85 backdrop-blur-md border border-slate-700 text-white text-xs px-3 py-1.5 rounded-xl shadow-lg flex items-center gap-2 pointer-events-none">
+        <div id="mapStatusBadge" class="hidden absolute top-4 left-14 z-20 bg-slate-900/90 backdrop-blur-md border border-slate-700 text-white text-xs px-3.5 py-2 rounded-xl shadow-xl flex items-center gap-2 pointer-events-none">
             <i class="fa-solid fa-compass fa-spin text-sky-400"></i>
             <span id="mapStatusText">Memuat koordinat rute...</span>
         </div>
     </div>
 
-    <!-- Clean Touchpad & Navigation Guidance Bar -->
-    <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-500">
+    <!-- Clean Touchpad & Navigation Guidance Bar (Enterprise Badge Dock) -->
+    <div class="flex flex-wrap items-center justify-between gap-2 p-3 bg-white rounded-xl border border-slate-200/90 shadow-sm text-xs">
         <div class="flex flex-wrap items-center gap-2">
-            <span class="inline-flex items-center gap-1.5 font-medium text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
-                <i class="fa-solid fa-arrows-up-down-left-right text-sky-500"></i> Touchpad: Geser 2 jari (atas/bawah/kiri/kanan) untuk geser peta
+            <span class="inline-flex items-center gap-1.5 font-semibold text-slate-800 bg-slate-100/90 px-3 py-1.5 rounded-lg border border-slate-200">
+                <i class="fa-solid fa-arrows-up-down-left-right text-sky-600"></i>
+                <span>Touchpad:</span>
+                <span class="text-slate-600 font-normal">Geser 2 jari (360&deg;) untuk geser peta bebas</span>
             </span>
-            <span class="inline-flex items-center gap-1.5 font-medium text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
-                <i class="fa-solid fa-magnifying-glass-plus text-emerald-600"></i> Cubit (Pinch) atau klik tombol Mode Zoom untuk perbesar/perkecil
+            <span class="inline-flex items-center gap-1.5 font-semibold text-slate-800 bg-slate-100/90 px-3 py-1.5 rounded-lg border border-slate-200">
+                <i class="fa-solid fa-magnifying-glass-plus text-emerald-600"></i>
+                <span>Zoom:</span>
+                <span class="text-slate-600 font-normal">Cubit (pinch) touchpad atau klik tombol Zoom</span>
             </span>
         </div>
-        <div class="text-[11px] text-slate-400">
-            <i class="fa-solid fa-hand-pointer mr-1"></i> Klik &amp; drag mouse juga aktif
+        <div class="text-[11px] text-slate-500 flex items-center gap-1 font-medium">
+            <i class="fa-solid fa-computer-mouse text-slate-400"></i>
+            <span>Drag mouse &amp; klik marker untuk inspeksi voyage</span>
         </div>
     </div>
 </div>
