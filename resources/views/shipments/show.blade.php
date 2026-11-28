@@ -1203,16 +1203,19 @@
         `);
         latLngs.push([destination.lat, destination.lng]);
 
-        // 4. Directional Polyline
-        if (latLngs.length > 1) {
-            L.polyline(latLngs, {
+        // 4. Directional Maritime Polyline (100% Water-Bound Navigation via MaritimeRoutingService)
+        const maritimePolyline = @json($maritimePolyline ?? []);
+        const polyCoords = (maritimePolyline && maritimePolyline.length > 0) ? maritimePolyline : latLngs;
+
+        if (polyCoords.length > 1) {
+            L.polyline(polyCoords, {
                 color: isLiverpool ? '#fbbf24' : '#38bdf8',
                 weight: 5,
                 opacity: 0.35,
                 lineCap: 'round'
             }).addTo(shipmentMap);
 
-            const mainPolyline = L.polyline(latLngs, {
+            const mainPolyline = L.polyline(polyCoords, {
                 color: isLiverpool ? '#f59e0b' : '#2563eb',
                 weight: 3,
                 opacity: 0.9,

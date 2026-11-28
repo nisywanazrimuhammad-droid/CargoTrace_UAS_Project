@@ -11,6 +11,7 @@ use App\Models\Location;
 use App\Models\Shipment;
 use App\Models\User;
 use App\Services\ExternalApiService;
+use App\Services\MaritimeRoutingService;
 use App\Services\ShipmentService;
 use App\Services\TrackingService;
 use Illuminate\Http\RedirectResponse;
@@ -23,7 +24,8 @@ class ShipmentController extends Controller
     public function __construct(
         protected ShipmentService $shipmentService,
         protected TrackingService $trackingService,
-        protected ExternalApiService $externalApiService
+        protected ExternalApiService $externalApiService,
+        protected MaritimeRoutingService $maritimeRoutingService
     ) {}
 
     /**
@@ -99,8 +101,10 @@ class ShipmentController extends Controller
         $weather = $this->externalApiService->getWeather($weatherLat, $weatherLng);
 
         $locations = Location::orderBy('name')->get();
+        $maritimePolyline = $this->maritimeRoutingService->getShipmentPolyline($shipment);
+        $isTransPacific = $this->maritimeRoutingService->isTransPacificRoute($shipment->origin?->code, $shipment->destination?->code);
 
-        return view('shipments.show', compact('shipment', 'timeline', 'weather', 'locations'));
+        return view('shipments.show', compact('shipment', 'timeline', 'weather', 'locations', 'maritimePolyline', 'isTransPacific'));
     }
 
     /**
@@ -177,10 +181,13 @@ class ShipmentController extends Controller
             ];
         }
 
-        $polyline = array_map(fn($p) => [$p['latitude'], $p['longitude']], $points);
+        // 4. Generate 100% water-bound maritime polyline via MaritimeRoutingService
+        $polyline = $this->maritimeRoutingService->getShipmentPolyline($shipment);
+        $isTransPacific = $this->maritimeRoutingService->isTransPacificRoute($shipment->origin?->code, $shipment->destination?->code);
 
         return response()->json([
             'status' => 'success',
+            'is_trans_pacific' => $isTransPacific,
             'shipment' => [
                 'id' => $shipment->id,
                 'shipment_number' => $shipment->shipment_number,

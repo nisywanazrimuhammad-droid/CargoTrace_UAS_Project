@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreTrackingEventRequest;
 use App\Models\Shipment;
+use App\Services\MaritimeRoutingService;
 use App\Services\TrackingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -14,7 +15,8 @@ use Illuminate\View\View;
 class TrackingController extends Controller
 {
     public function __construct(
-        protected TrackingService $trackingService
+        protected TrackingService $trackingService,
+        protected MaritimeRoutingService $maritimeRoutingService
     ) {}
 
     /**
@@ -150,11 +152,9 @@ class TrackingController extends Controller
                 ];
             }
 
-            // Filter valid coordinates for polyline
-            $polyline = [];
-            foreach ($points as $p) {
-                $polyline[] = [$p['latitude'], $p['longitude']];
-            }
+            // 4. Generate 100% water-bound maritime polyline via MaritimeRoutingService
+            $polyline = $this->maritimeRoutingService->getShipmentPolyline($s);
+            $isTransPacific = $this->maritimeRoutingService->isTransPacificRoute($s->origin?->code, $s->destination?->code);
 
             return [
                 'id' => $s->id,
@@ -163,6 +163,7 @@ class TrackingController extends Controller
                 'cargo_type' => str_replace('_', ' ', $s->cargo_type),
                 'carrier_name' => $s->carrier?->name ?? 'Unassigned',
                 'group_scenario' => $s->group_scenario,
+                'is_trans_pacific' => $isTransPacific,
                 'points' => $points,
                 'polyline' => $polyline,
             ];
