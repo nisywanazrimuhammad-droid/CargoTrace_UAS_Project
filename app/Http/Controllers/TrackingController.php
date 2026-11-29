@@ -154,7 +154,8 @@ class TrackingController extends Controller
 
             // 4. Generate 100% water-bound maritime polyline via MaritimeRoutingService
             $polyline = $this->maritimeRoutingService->getShipmentPolyline($s);
-            $isTransPacific = $this->maritimeRoutingService->isTransPacificRoute($s->origin?->code, $s->destination?->code);
+            $isTransPacific = $this->maritimeRoutingService->isMultiSegmentPolyline($polyline)
+                || $this->maritimeRoutingService->isTransPacificRoute($s->origin?->code, $s->destination?->code);
 
             return [
                 'id' => $s->id,

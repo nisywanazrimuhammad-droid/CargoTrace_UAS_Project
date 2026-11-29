@@ -984,6 +984,9 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
+        const isTransPacificRoute = @json($isTransPacific ?? false);
+        const toMapLng = (lng) => (isTransPacificRoute && lng < 0) ? lng + 360 : lng;
+
         const origin = {
             id: {{ $shipment->origin_id }},
             code: "{{ $shipment->origin->code }}",
@@ -1038,15 +1041,15 @@
             "Fasilitas Pelabuhan (GPS)": gpsPoiLayerGroup
         };
 
-        // 2. Initialize Leaflet Map (minZoom: 2, maxZoom: 18, worldCopyJump: true)
+        // 2. Initialize Leaflet Map (minZoom: 2, maxZoom: 18)
         shipmentMap = L.map('shipmentMap', {
-            center: [origin.lat, origin.lng],
+            center: [origin.lat, toMapLng(origin.lng)],
             zoom: 4,
             minZoom: 2,
             maxZoom: 18,
             zoomSnap: 0.25,
             zoomDelta: 0.5,
-            worldCopyJump: true,
+            worldCopyJump: !isTransPacificRoute,
             layers: [satelliteLatin]
         });
 
@@ -1078,7 +1081,7 @@
             iconAnchor: [16, 16]
         });
 
-        originMarker = L.marker([origin.lat, origin.lng], { icon: originIcon }).addTo(shipmentMap);
+        originMarker = L.marker([origin.lat, toMapLng(origin.lng)], { icon: originIcon }).addTo(shipmentMap);
         originMarker.bindPopup(`
             <div class="p-3 text-slate-800 text-xs min-w-[210px]">
                 <div class="flex items-center gap-1.5 font-bold text-emerald-700 uppercase mb-1">
@@ -1092,7 +1095,7 @@
                 </div>
             </div>
         `);
-        latLngs.push([origin.lat, origin.lng]);
+        latLngs.push([origin.lat, toMapLng(origin.lng)]);
 
         // 2. Waypoints from tracking events
         let latestEventCoords = null;
@@ -1103,7 +1106,7 @@
                 @endphp
                 
                 @if($loop->last && $shipment->current_status === 'IN_TRANSIT')
-                    latestEventCoords = [{{ $ev->latitude }}, {{ $ev->longitude }}];
+                    latestEventCoords = [{{ $ev->latitude }}, toMapLng({{ $ev->longitude }})];
                     // Vessel Position Icon (Pulsing Cargo Ship)
                     const vesselIcon = L.divIcon({
                         className: 'custom-map-icon',
@@ -1119,7 +1122,7 @@
                         iconAnchor: [20, 20]
                     });
 
-                    vesselMarker = L.marker([{{ $ev->latitude }}, {{ $ev->longitude }}], { icon: vesselIcon }).addTo(shipmentMap);
+                    vesselMarker = L.marker([{{ $ev->latitude }}, toMapLng({{ $ev->longitude }})], { icon: vesselIcon }).addTo(shipmentMap);
                     vesselMarker.bindPopup(`
                         <div class="p-3 text-slate-800 text-xs min-w-[220px]">
                             <div class="flex items-center justify-between gap-2 mb-1">
@@ -1155,7 +1158,7 @@
                         iconAnchor: [{{ $ev->is_exception ? '10, 10' : '7, 7' }}]
                     });
 
-                    const wp_{{ $ev->id }} = L.marker([{{ $ev->latitude }}, {{ $ev->longitude }}], { icon: wpIcon_{{ $ev->id }} }).addTo(shipmentMap);
+                    const wp_{{ $ev->id }} = L.marker([{{ $ev->latitude }}, toMapLng({{ $ev->longitude }})], { icon: wpIcon_{{ $ev->id }} }).addTo(shipmentMap);
                     wp_{{ $ev->id }}.bindPopup(`
                         <div class="p-2.5 text-slate-800 text-xs min-w-[200px]">
                             <div class="flex items-center gap-1.5 font-bold {{ $ev->is_exception ? 'text-rose-600' : 'text-blue-600' }} uppercase text-[10px]">
@@ -1167,7 +1170,7 @@
                         </div>
                     `);
                 @endif
-                latLngs.push([{{ $ev->latitude }}, {{ $ev->longitude }}]);
+                latLngs.push([{{ $ev->latitude }}, toMapLng({{ $ev->longitude }})]);
             @endif
         @endforeach
 
@@ -1187,7 +1190,7 @@
             iconAnchor: [16, 16]
         });
 
-        destMarker = L.marker([destination.lat, destination.lng], { icon: destIcon }).addTo(shipmentMap);
+        destMarker = L.marker([destination.lat, toMapLng(destination.lng)], { icon: destIcon }).addTo(shipmentMap);
         destMarker.bindPopup(`
             <div class="p-3 text-slate-800 text-xs min-w-[210px]">
                 <div class="flex items-center gap-1.5 font-bold ${isLiverpool ? 'text-amber-600' : 'text-blue-700'} uppercase mb-1">
@@ -1201,11 +1204,15 @@
                 </div>
             </div>
         `);
-        latLngs.push([destination.lat, destination.lng]);
+        latLngs.push([destination.lat, toMapLng(destination.lng)]);
 
         // 4. Directional Maritime Polyline (100% Water-Bound Navigation via MaritimeRoutingService)
         const maritimePolyline = @json($maritimePolyline ?? []);
-        const polyCoords = (maritimePolyline && maritimePolyline.length > 0) ? maritimePolyline : latLngs;
+        let polyCoords = (maritimePolyline && maritimePolyline.length > 0) ? maritimePolyline : latLngs;
+        if (isTransPacificRoute && maritimePolyline && maritimePolyline.length > 0) {
+            const flat = Array.isArray(maritimePolyline[0]?.[0]) ? maritimePolyline.flat() : maritimePolyline;
+            polyCoords = flat.map(pt => [pt[0], toMapLng(pt[1])]);
+        }
 
         if (polyCoords.length > 1) {
             L.polyline(polyCoords, {
@@ -1501,7 +1508,7 @@
                 iconAnchor: [12, 12]
             });
 
-            const m = L.marker([poi.lat, poi.lng], { icon: poiIcon });
+            const m = L.marker([poi.lat, toMapLng(poi.lng)], { icon: poiIcon });
             m.bindPopup(`
                 <div class="p-3 text-slate-800 text-xs min-w-[230px]">
                     <div class="flex items-center justify-between gap-1 mb-1">

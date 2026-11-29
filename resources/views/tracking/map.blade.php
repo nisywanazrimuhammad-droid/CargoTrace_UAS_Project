@@ -354,6 +354,7 @@
 
     function loadAllFleetMarkers() {
         showStatusBadge('Memuat data seluruh armada...');
+        globalMap.options.worldCopyJump = true;
         activeRouteLayer.clearLayers();
         allFleetMarkers.clearLayers();
 
@@ -446,7 +447,15 @@
 
                 const shipment = json.shipment;
                 const points = json.points;
-                const polylineCoords = json.polyline || [];
+                const isTransPacific = Boolean(json.is_trans_pacific);
+                const toMapLng = (lng) => (isTransPacific && lng < 0) ? lng + 360 : lng;
+                globalMap.options.worldCopyJump = !isTransPacific;
+
+                const rawPolylineCoords = json.polyline || [];
+                const polylineCoords = (isTransPacific && rawPolylineCoords.length > 0)
+                    ? (Array.isArray(rawPolylineCoords[0]?.[0]) ? rawPolylineCoords.flat() : rawPolylineCoords)
+                        .map(pt => [pt[0], toMapLng(pt[1])])
+                    : rawPolylineCoords;
                 const latLngs = [];
 
                 points.forEach((p, idx) => {
@@ -455,7 +464,8 @@
                         return; // Skip invalid coordinates
                     }
 
-                    latLngs.push([p.latitude, p.longitude]);
+                    const mappedLng = toMapLng(p.longitude);
+                    latLngs.push([p.latitude, mappedLng]);
 
                     let icon;
                     if (p.type === 'ORIGIN') {
@@ -476,7 +486,7 @@
                         });
                     }
 
-                    const marker = L.marker([p.latitude, p.longitude], { icon: icon });
+                    const marker = L.marker([p.latitude, mappedLng], { icon: icon });
                     marker.bindPopup(buildPopupHtml(shipment, p));
                     activeRouteLayer.addLayer(marker);
                 });
@@ -552,6 +562,7 @@
 
     function resetGlobalView() {
         document.getElementById('shipmentSelector').value = '';
+        globalMap.options.worldCopyJump = true;
         globalMap.setView([20, 15], 2);
         loadAllFleetMarkers();
     }

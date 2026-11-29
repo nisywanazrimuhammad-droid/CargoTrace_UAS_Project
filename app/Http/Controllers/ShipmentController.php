@@ -102,7 +102,8 @@ class ShipmentController extends Controller
 
         $locations = Location::orderBy('name')->get();
         $maritimePolyline = $this->maritimeRoutingService->getShipmentPolyline($shipment);
-        $isTransPacific = $this->maritimeRoutingService->isTransPacificRoute($shipment->origin?->code, $shipment->destination?->code);
+        $isTransPacific = $this->maritimeRoutingService->isMultiSegmentPolyline($maritimePolyline)
+            || $this->maritimeRoutingService->isTransPacificRoute($shipment->origin?->code, $shipment->destination?->code);
 
         return view('shipments.show', compact('shipment', 'timeline', 'weather', 'locations', 'maritimePolyline', 'isTransPacific'));
     }
@@ -183,7 +184,8 @@ class ShipmentController extends Controller
 
         // 4. Generate 100% water-bound maritime polyline via MaritimeRoutingService
         $polyline = $this->maritimeRoutingService->getShipmentPolyline($shipment);
-        $isTransPacific = $this->maritimeRoutingService->isTransPacificRoute($shipment->origin?->code, $shipment->destination?->code);
+        $isTransPacific = $this->maritimeRoutingService->isMultiSegmentPolyline($polyline)
+            || $this->maritimeRoutingService->isTransPacificRoute($shipment->origin?->code, $shipment->destination?->code);
 
         return response()->json([
             'status' => 'success',
